@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **Removed checks** — style rules that don't change behaviour and that agents
+  and the formatter don't naturally follow, so they cost fix-up churn without
+  catching bugs: `Readability.AwkwardPipe` (replaced by
+  `Warning.PipePrecedence`), `Readability.PreferModuleAttributeForPageMetadata`,
+  `Readability.PreferBlockFormForMultilineIf`,
+  `Readability.ShorthandDefMustBeCompact`, `Readability.PreferCapture`,
+  `Refactor.RedundantThen`, `Refactor.PreferWithOverCase`,
+  `Readability.PreferNilEquality`, `Readability.PreferSigilSForEscapedQuotes`,
+  `Readability.SnakeCaseVariableNumbering`, `Readability.NoModuledocFalse`,
+  `Readability.FunctionSpacing`, `Readability.MimicCallStyle`,
+  `Readability.RedundantClassAttrWrapping`,
+  `Readability.PreferBooleanDataAttrShorthand` and
+  `Refactor.PreferForAttrOverForBlock`. Drop any `all_replacing/1` entries
+  that name them.
+
 ## 0.10.1
 
 - **`OneModulePerFile`**: a struct-only or exception module that comes first in

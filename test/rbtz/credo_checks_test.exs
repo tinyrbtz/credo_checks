@@ -28,13 +28,12 @@ defmodule Rbtz.CredoChecksTest do
       assert Enum.all?(CredoChecks.all(), fn {_mod, opts} -> opts == [] end)
     end
 
-    test "includes checks across all categories, including PreferNilEquality" do
+    test "includes checks across all categories" do
       modules = modules(CredoChecks.all())
 
       assert Rbtz.CredoChecks.Design.BareScriptInHeex in modules
-      assert Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering in modules
-      assert Rbtz.CredoChecks.Readability.PreferNilEquality in modules
-      assert Rbtz.CredoChecks.Refactor.RedundantThen in modules
+      assert Rbtz.CredoChecks.Readability.PreferToTimeout in modules
+      assert Rbtz.CredoChecks.Refactor.PreferTextColumns in modules
       assert Rbtz.CredoChecks.Warning.UnnamedOtpProcess in modules
     end
 
@@ -62,10 +61,10 @@ defmodule Rbtz.CredoChecksTest do
     test "replaces options for the matching check, leaving others untouched" do
       result =
         CredoChecks.all_replacing([
-          {Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering, exclude: ["utf8"]}
+          {Rbtz.CredoChecks.Design.CnInClassList, helper_name: "classes"}
         ])
 
-      assert {Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering, [exclude: ["utf8"]]} in result
+      assert {Rbtz.CredoChecks.Design.CnInClassList, [helper_name: "classes"]} in result
       assert {Rbtz.CredoChecks.Design.BareScriptInHeex, []} in result
     end
 
@@ -78,11 +77,11 @@ defmodule Rbtz.CredoChecksTest do
     test "applies multiple replacements" do
       result =
         CredoChecks.all_replacing([
-          {Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering, exclude: ["utf8"]},
+          {Rbtz.CredoChecks.Design.CnInClassList, helper_name: "classes"},
           {Rbtz.CredoChecks.Design.PreferLogsterInLib, false}
         ])
 
-      assert {Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering, [exclude: ["utf8"]]} in result
+      assert {Rbtz.CredoChecks.Design.CnInClassList, [helper_name: "classes"]} in result
       assert {Rbtz.CredoChecks.Design.PreferLogsterInLib, false} in result
     end
 

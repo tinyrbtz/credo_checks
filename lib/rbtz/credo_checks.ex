@@ -22,8 +22,7 @@ defmodule Rbtz.CredoChecks do
   by module name and swaps in the given options:
 
       Rbtz.CredoChecks.all_replacing([
-        {Rbtz.CredoChecks.Readability.SnakeCaseVariableNumbering,
-         exclude: ["utf8", "ipv4", "ipv6"]}
+        {Rbtz.CredoChecks.Design.CnInClassList, helper_name: "classes"}
       ])
 
   Pass `false` as the options to disable a check. Credo treats `{check, false}`
