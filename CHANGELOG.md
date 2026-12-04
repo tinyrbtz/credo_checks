@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **Renamed** `Readability.AtomHttpStatusCodes` to
+  `Readability.HttpStatusCodeStyle`, and it now requires **integer** status
+  codes in test files (`json_response(conn, 200)`, `assert_error_sent 404, ...`,
+  `send_resp(conn, 500, "")` in test stubs), matching Phoenix's generated
+  tests. Application code still uses atoms. `assert_error_sent/2` is now
+  checked too.
 - **Removed checks** — style rules that don't change behaviour and that agents
   and the formatter don't naturally follow, so they cost fix-up churn without
   catching bugs: `Readability.AwkwardPipe` (replaced by

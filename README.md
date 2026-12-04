@@ -26,8 +26,8 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 
 ### Readability
 
-- `Rbtz.CredoChecks.Readability.AtomHttpStatusCodes`: Forbids passing integer HTTP status codes to `Plug.Conn` / Phoenix controllers and `Phoenix.ConnTest` assertion helpers (`json_response`, `html_response`, `response`, `redirected_to`) — use atoms like `:not_found`.
 - `Rbtz.CredoChecks.Readability.ClassAttrFormatting`: Enforces HEEx `class={...}` attributes use list syntax for multiple values, and flags any class-attribute line — single-line or inside a multi-line list — that exceeds `:max_line_length` (default 98).
+- `Rbtz.CredoChecks.Readability.HttpStatusCodeStyle`: Enforces the status-code style Phoenix generators use — atoms (`:not_found`) in application code, integers (`404`) in test files — for `send_resp`, `put_status`, `resp` and the `Phoenix.ConnTest` helpers (`json_response`, `html_response`, `response`, `redirected_to`, `assert_error_sent`).
 - `Rbtz.CredoChecks.Readability.LiveViewCallbackOrder`: Enforces the canonical callback order in `Phoenix.LiveView` modules: `mount` → `handle_params` → `handle_event` → `handle_info` → `handle_async` → helpers → `render`.
 - `Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting`: Flags multi-line collections assigned to module attributes — word sigils (`~w[...]` / `~W[...]`), lists, maps/structs, and tuples — that pack more than one item onto a line. Put one item per line so the collection is easy to scan, diff, and update. Single-line collections are unaffected, however many items they hold.
 - `Rbtz.CredoChecks.Readability.PreferDateTimeShift`: Prefers `DateTime.shift/2` (and the `NaiveDateTime` / `Date` / `Time` equivalents) for calendar arithmetic — flags `add` with a `:minute` / `:hour` / `:day` / `:week` unit, a second offset whose integer literals multiply to whole minutes (`300`, `2 * 3600`), and every `Date.add/2`, naming the equivalent `shift` option. `add/3` stays for genuine second / millisecond offsets.
@@ -154,8 +154,8 @@ enabled:
     {Rbtz.CredoChecks.Design.PreferLogsterInLib, []},
     {Rbtz.CredoChecks.Design.RawHtmlElementsInHeex, []},
     {Rbtz.CredoChecks.Design.RawSvgInHeex, []},
-    {Rbtz.CredoChecks.Readability.AtomHttpStatusCodes, []},
     {Rbtz.CredoChecks.Readability.ClassAttrFormatting, []},
+    {Rbtz.CredoChecks.Readability.HttpStatusCodeStyle, []},
     {Rbtz.CredoChecks.Readability.LiveViewCallbackOrder, []},
     {Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting, []},
     {Rbtz.CredoChecks.Readability.PreferDateTimeShift, []},
