@@ -58,6 +58,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.PhxHookComponentWithoutStableId`: Requires function components whose template uses `phx-hook` to bind the hook target to a stable DOM `id` — either a literal (`id="foo"`) or `id={@name}` bound to an attr declared with `required: true` or a binary `default:`.
 - `Rbtz.CredoChecks.Warning.PhxHookWithoutId`: Requires every element with `phx-hook` to also carry an `id` attribute.
 - `Rbtz.CredoChecks.Warning.PhxUpdateStreamWithoutId`: Requires every element with `phx-update="stream"` to also carry an `id` attribute.
+- `Rbtz.CredoChecks.Warning.PipePrecedence`: Requires parentheses around an operator expression on the left of `|>` — `|>` binds more loosely than `<>`, `++`, `--`, `in`, `not in` and arithmetic, so `"Hello " <> name |> String.capitalize()` pipes the whole string, not `name`.
 - `Rbtz.CredoChecks.Warning.PreferGetFieldOnChangeset`: Requires `Ecto.Changeset.get_field/2` over `changeset.field` or `changeset[:field]` — direct access returns the original field, not the changeset's current (potentially changed) value, which is a frequent source of subtle bugs.
 - `Rbtz.CredoChecks.Warning.PushEventSocketBinding`: Requires the result of `push_event/3` to be reassigned to `socket`.
 - `Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit`: Requires test modules that mock HTTP with `Req.Test.stub`/`expect` to call `Req.Test.verify_on_exit!/0` in a `setup`/`setup_all` block.
@@ -181,6 +182,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.PhxHookComponentWithoutStableId, []},
     {Rbtz.CredoChecks.Warning.PhxHookWithoutId, []},
     {Rbtz.CredoChecks.Warning.PhxUpdateStreamWithoutId, []},
+    {Rbtz.CredoChecks.Warning.PipePrecedence, []},
     {Rbtz.CredoChecks.Warning.PreferGetFieldOnChangeset, []},
     {Rbtz.CredoChecks.Warning.PushEventSocketBinding, []},
     {Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit, []},

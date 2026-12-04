@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.PipePrecedence` — requires
+  parentheses around an operator expression on the left of `|>`
+  (`<>`, `++`, `--`, `in`, `not in`, arithmetic): `|>` binds more
+  loosely, so `"Hello " <> name |> String.capitalize()` capitalizes the whole
+  string. Replaces `Readability.AwkwardPipe`.
 - **New check** `Rbtz.CredoChecks.Design.NoSpecs` — forbids `@spec`: without
   Dialyzer nothing checks a spec against its function, so specs drift and
   mislead. `@type`, `@typep`, `@opaque` and `@callback` are allowed.
