@@ -94,169 +94,6 @@ defmodule Rbtz.CredoChecks.Readability.ClassAttrFormattingTest do
     end
   end
 
-  describe "line length" do
-    test "flags single-line class attr that pushes the line past the default 100 chars" do
-      # The full line below is well over 100 chars.
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={["px-2 text-white", "py-5 bg-blue-600", "rounded-md border border-transparent", "hover:underline"]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> assert_issue()
-    end
-
-    test "does not flag a multi-line class attr when each line is within the limit" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={[
-            "px-2 text-white",
-            "py-5 bg-blue-600",
-            "rounded-md border border-transparent",
-            "hover:underline"
-          ]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> refute_issues()
-    end
-
-    test "flags a long string literal inside a multi-line class list" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={[
-            "px-2 py-1 text-white bg-blue-600 rounded-md border border-transparent hover:underline focus:ring-2",
-            @extra
-          ]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> assert_issue()
-    end
-
-    test "flags a long string literal inside a multi-line helper call wrapping a list" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={
-            cn([
-              "px-2 py-1 text-white bg-blue-600 rounded-md border border-transparent hover:underline focus:ring-2",
-              @extra
-            ])
-          }>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> assert_issue()
-    end
-
-    test "reports the issue on the offending inner line, not the opening `class={` line" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={[
-            "px-2",
-            "px-2 py-1 text-white bg-blue-600 rounded-md border border-transparent hover:underline focus:ring-2",
-            @extra
-          ]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> assert_issue(fn issue ->
-        # In the fixture above, the long string literal sits on source line 6:
-        #   line 3: `~H"""`
-        #   line 4: `<a class={[`   (opening)
-        #   line 5: `  "px-2",`
-        #   line 6: `  "px-2 py-1 …"` <- too long
-        assert issue.message =~ "exceeding"
-        assert issue.line_no == 6
-      end)
-    end
-
-    test "does not flag a short single-line class attr" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={["px-2", @cls]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> refute_issues()
-    end
-
-    test "respects :max_line_length param" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class={["foo bar baz qux"]}>x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting, max_line_length: 30)
-      |> assert_issue()
-    end
-
-    test "flags long literal-string class attribute" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class="px-2 text-white py-5 bg-blue-600 rounded-md border border-transparent hover:underline focus:ring-2">x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> assert_issue()
-    end
-
-    test "does not flag short literal-string class attribute" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class="px-2 text-white">x</a>
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> refute_issues()
-    end
-  end
-
   describe "untouched cases" do
     test "single binding class is fine" do
       ~S'''
@@ -273,7 +110,7 @@ defmodule Rbtz.CredoChecks.Readability.ClassAttrFormattingTest do
       |> refute_issues()
     end
 
-    test "cn() call wrapping a list is fine when short" do
+    test "cn() call wrapping a list is fine" do
       ~S'''
       defmodule MyLive do
         def render(assigns) do
@@ -339,36 +176,6 @@ defmodule Rbtz.CredoChecks.Readability.ClassAttrFormattingTest do
         def render(assigns) do
           ~H"""
           <a class={[
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> refute_issues()
-    end
-
-    test ~s(unterminated literal class=" string is silently dropped) do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class="never-closed
-          """
-        end
-      end
-      '''
-      |> to_source_file()
-      |> run_check(ClassAttrFormatting)
-      |> refute_issues()
-    end
-
-    test "literal class with escaped quote does not terminate early" do
-      ~S'''
-      defmodule MyLive do
-        def render(assigns) do
-          ~H"""
-          <a class="foo \" bar">x</a>
           """
         end
       end

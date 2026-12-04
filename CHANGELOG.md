@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **`ClassAttrFormatting`**: dropped the line-length rule and its
+  `:max_line_length` param; the check now only requires list syntax for
+  multiple interpolated values. `mix format` wraps class lists, and long
+  class strings are left to the formatter. Remove any `max_line_length:`
+  replacement.
 - **Renamed** `Readability.AtomHttpStatusCodes` to
   `Readability.HttpStatusCodeStyle`, and it now requires **integer** status
   codes in test files (`json_response(conn, 200)`, `assert_error_sent 404, ...`,
