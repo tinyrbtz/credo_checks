@@ -41,7 +41,6 @@ defmodule Rbtz.CredoChecks do
 
   See `all_replacing/1` to customise or disable individual checks.
   """
-  @spec all() :: [{module(), []}]
   def all, do: build_checks([])
 
   @doc """
@@ -53,7 +52,6 @@ defmodule Rbtz.CredoChecks do
   `false` to disable the check. Replacing a module that isn't part of this
   library raises `ArgumentError`.
   """
-  @spec all_replacing([{module(), keyword() | false}]) :: [{module(), keyword() | false}]
   def all_replacing(replacements), do: build_checks(replacements)
 
   defp build_checks(replacements) do

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Design.NoSpecs` — forbids `@spec`: without
+  Dialyzer nothing checks a spec against its function, so specs drift and
+  mislead. `@type`, `@typep`, `@opaque` and `@callback` are allowed.
 - **`ClassAttrFormatting`**: dropped the line-length rule and its
   `:max_line_length` param; the check now only requires list syntax for
   multiple interpolated values. `mix format` wraps class lists, and long
