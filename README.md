@@ -82,6 +82,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset`: Forbids updating a struct (`%{s | ...}`, `Map.put`, `Map.merge`, `struct/2`) and then building a changeset from it — the value is data, not a change, so `Repo.update` silently skips it. Use `put_change/3`.
 - `Rbtz.CredoChecks.Warning.UndeclaredExternalResource`: Requires modules that read files at compile time (`File.read!` in a module attribute or `unquote`) to declare `@external_resource`, and modules that list directories at compile time (`Path.wildcard`, `File.ls`) to define `__mix_recompile__?/0` — otherwise edited or added files don't recompile the module.
 - `Rbtz.CredoChecks.Warning.UnescapedLikeInput`: Requires values interpolated or concatenated into an Ecto `like`/`ilike` pattern (`^"%#{search}%"`) to be wrapped in an escape function (`escape_functions:`, default `escape_like`) — otherwise `%` and `_` in the input act as wildcards.
+- `Rbtz.CredoChecks.Warning.UnhandledAsyncResult`: Requires every `start_async` with a literal atom name to have a `handle_async/3` clause for that name — otherwise the LiveView crashes when the task finishes.
 - `Rbtz.CredoChecks.Warning.UnhandledInfoMessage`: Requires messages a LiveView or GenServer sends itself (`send(self(), ...)`, `Process.send_after`, `:timer.send_interval`) to match a `handle_info/2` clause, and PubSub subscribers to define `handle_info/2` — otherwise the message crashes the LiveView when it arrives.
 - `Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent`: Requires every literal event a LiveView template sends to itself (`phx-click`, `phx-submit`, `phx-change`, … and `JS.push`) to have a `handle_event/3` clause — and in a LiveComponent, every event targeted at `@myself`. A missing clause crashes the LiveView only when the event fires.
 - `Rbtz.CredoChecks.Warning.UnmatchedRepoUpdateAll`: Requires pattern-matching `Repo.update_all` results under `lib/` (`{1, nil} = ...` when exactly one row should change, at minimum `{_, nil} = ...`) — flags a dropped statement or a match against `_` / `_name`, since an update that matches no rows is otherwise silent.
@@ -226,6 +227,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset, []},
     {Rbtz.CredoChecks.Warning.UndeclaredExternalResource, []},
     {Rbtz.CredoChecks.Warning.UnescapedLikeInput, []},
+    {Rbtz.CredoChecks.Warning.UnhandledAsyncResult, []},
     {Rbtz.CredoChecks.Warning.UnhandledInfoMessage, []},
     {Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent, []},
     {Rbtz.CredoChecks.Warning.UnmatchedRepoUpdateAll, []},

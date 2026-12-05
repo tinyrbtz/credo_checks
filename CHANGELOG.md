@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UnhandledAsyncResult` — requires
+  every `start_async` with a literal atom name to have a `handle_async/3`
+  clause for that name; otherwise the LiveView crashes when the task
+  finishes.
 - **New check** `Rbtz.CredoChecks.Warning.UnhandledInfoMessage` — requires
   messages a LiveView or GenServer sends itself (`send(self(), ...)`,
   `Process.send_after/3`, `:timer.send_interval/2`, …) to match a
