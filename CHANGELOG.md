@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.11.0
 
 - **New check** `Rbtz.CredoChecks.Warning.UnhandledAsyncResult` — requires
   every `start_async` with a literal atom name to have a `handle_async/3`
