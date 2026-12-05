@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UndeclaredExternalResource` —
+  requires modules that read files at compile time to declare
+  `@external_resource`, and modules that list directories at compile time
+  (`Path.wildcard/1`, `File.ls/1`) to define `__mix_recompile__?/0`. Without
+  them, editing or adding a file doesn't recompile the module, so stale
+  contents ship.
 - **New check** `Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset` —
   forbids updating a struct (`%{s | ...}`, `Map.put/3`, `Map.merge/2`,
   `struct/2`) and then building a changeset from it. The value becomes part of
