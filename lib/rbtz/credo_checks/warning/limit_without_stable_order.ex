@@ -18,7 +18,9 @@ defmodule Rbtz.CredoChecks.Warning.LimitWithoutStableOrder do
       Queries whose base is a variable or a function call are skipped,
       since the order may be set elsewhere, and so are dynamic orders
       (`^order`, `fragment(...)`). `limit(1)` without any `order_by` is
-      allowed, for "any matching row" lookups.
+      allowed, for "any matching row" lookups. A `distinct(true)` query
+      that orders by every field it selects is stable already: its rows
+      can't tie.
 
       # Bad
 
@@ -33,7 +35,7 @@ defmodule Rbtz.CredoChecks.Warning.LimitWithoutStableOrder do
       ]
     ]
 
-  @stages [:limit, :order_by]
+  @stages [:limit, :order_by, :distinct, :select]
 
   @doc false
   @impl Credo.Check
@@ -106,11 +108,35 @@ defmodule Rbtz.CredoChecks.Warning.LimitWithoutStableOrder do
       Keyword.get_values(keywords, :order_by) ++
         for {:order_by, _, args} <- stages, do: List.last(args)
 
+    distinct? =
+      Keyword.get(keywords, :distinct) == true or
+        Enum.any?(stages, &match?({:distinct, _, [true]}, &1))
+
+    selects =
+      Keyword.get_values(keywords, :select) ++
+        for {:select, _, args} <- stages, do: List.last(args)
+
+    unique = if distinct?, do: unique ++ distinct_fields(selects, orders), else: unique
+
     case problem(limits, orders, unique) do
       nil -> ctx
       problem -> put_issue(ctx, issue_for(ctx, problem, limits |> List.last() |> elem(1)))
     end
   end
+
+  defp distinct_fields(selects, orders) do
+    {_ast, fields} = Macro.prewalk(selects, [], &collect_field/2)
+
+    if fields != [] and Enum.all?(fields, fn field -> contains?(orders, &(&1 == field)) end),
+      do: fields,
+      else: []
+  end
+
+  defp collect_field({{:., _, [{binding, _, context}, field]}, _, []} = ast, fields)
+       when is_atom(binding) and is_atom(context) and is_atom(field),
+       do: {ast, [field | fields]}
+
+  defp collect_field(ast, fields), do: {ast, fields}
 
   defp problem([], _orders, _unique), do: nil
 
