@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.EnumAtInLoop` — forbids indexing
+  a list by a loop variable with `Enum.at/2`, `Enum.fetch/2` or
+  `Enum.fetch!/2` inside `for` or an `Enum`/`Stream` callback. Each call walks
+  the list from its head, so the loop is quadratic; walk the lists together
+  with `Enum.zip/2` or `Enum.with_index/2`, or index a tuple.
 - **New check** `Rbtz.CredoChecks.Warning.UndeclaredExternalResource` —
   requires modules that read files at compile time to declare
   `@external_resource`, and modules that list directories at compile time
