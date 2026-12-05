@@ -51,6 +51,103 @@ defmodule Rbtz.CredoChecks.Warning.ObanUniqueOptionsTest do
     |> assert_issue(fn issue -> assert issue.message =~ "`period: ...`" end)
   end
 
+  test "flags missing `keys:` when `perform/1` matches on args" do
+    """
+    defmodule MyApp.SyncWorker do
+      use Oban.Worker, unique: [period: :infinity, states: :incomplete]
+
+      def perform(%Oban.Job{args: %{"user_id" => user_id}}), do: {:ok, user_id}
+    end
+    """
+    |> run()
+    |> assert_issue(fn issue ->
+      assert issue.line_no == 2
+      assert issue.message =~ "`keys: [...]`"
+    end)
+  end
+
+  test "flags missing `keys:` when `perform/1` reads `job.args`" do
+    """
+    defmodule MyApp.SyncWorker do
+      use Oban.Worker, unique: [period: {1, :hour}]
+
+      def perform(%Oban.Job{} = job) when is_map(job.args) do
+        Map.fetch(job.args, "user_id")
+      end
+    end
+    """
+    |> run()
+    |> assert_issue(fn issue -> assert issue.message =~ "`keys: [...]`" end)
+  end
+
+  test "flags missing `keys:` when a Pro worker's `process/1` matches on args" do
+    """
+    defmodule MyApp.SyncWorker do
+      use Oban.Pro.Worker, unique: [period: {1, :hour}]
+
+      def process(%Oban.Job{args: args}), do: Map.fetch(args, "user_id")
+    end
+    """
+    |> run()
+    |> assert_issue(fn issue -> assert issue.message =~ "`keys: [...]`" end)
+  end
+
+  test "flags each missing option" do
+    """
+    defmodule MyApp.SyncWorker do
+      use Oban.Worker, unique: true
+
+      def perform(%Oban.Job{args: %{"user_id" => user_id}}), do: {:ok, user_id}
+    end
+    """
+    |> run()
+    |> assert_issues(fn issues -> assert length(issues) == 2 end)
+  end
+
+  test "does not require `keys:` when `perform/1` ignores args or `keys:` is set" do
+    """
+    defmodule MyApp.NightlyWorker do
+      use Oban.Worker, unique: [period: :infinity, states: :incomplete]
+
+      def perform(_job), do: :ok
+
+      def backoff(%Oban.Job{args: %{"attempt" => attempt}}), do: attempt * 10
+    end
+
+    defmodule MyApp.HourlyWorker do
+      use Oban.Worker, unique: [period: {1, :hour}]
+
+      def perform(%Oban.Job{args: %{}}), do: :ok
+    end
+
+    defmodule MyApp.DailyWorker do
+      use Oban.Worker, unique: [period: {1, :day}]
+
+      def perform(%Oban.Job{args: _args, attempt: attempt}), do: {:ok, attempt}
+    end
+
+    defmodule MyApp.SyncWorker do
+      use Oban.Worker, unique: [keys: [:user_id], period: {1, :hour}]
+
+      def perform(%Oban.Job{args: %{"user_id" => user_id}}), do: {:ok, user_id}
+    end
+
+    defmodule MyApp.ImportWorker do
+      use Oban.Worker, unique: @unique_opts
+
+      def perform(%Oban.Job{args: args}), do: {:ok, args}
+    end
+
+    defmodule MyApp.MailWorker do
+      use Oban.Worker, queue: :mailers
+
+      def perform(%Oban.Job{args: args}), do: {:ok, args}
+    end
+    """
+    |> run()
+    |> refute_issues()
+  end
+
   test "does not flag complete options, finite periods, computed values, or workers without `unique:`" do
     """
     defmodule MyApp.SyncWorker do

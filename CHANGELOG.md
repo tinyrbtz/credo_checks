@@ -17,6 +17,11 @@ All notable changes to this project will be documented in this file.
   multiple interpolated values. `mix format` wraps class lists, and long
   class strings are left to the formatter. Remove any `max_line_length:`
   replacement.
+- **`ObanUniqueOptions`** now also requires `keys:` in `unique:` when the
+  worker's `perform/1` (`process/1` for Pro workers) reads its args.
+  Without `keys:` Oban compares the full args, so an arg added later that
+  isn't part of the job's identity lets duplicates through. Workers that
+  ignore their args are not flagged.
 - **Renamed** `Warning.SortKeywordValidateResult` to
   `Warning.DestructureKeywordValidateAsMap`, and it now requires matching
   `Keyword.validate!/2` results as a map
