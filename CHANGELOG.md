@@ -49,11 +49,11 @@ All notable changes to this project will be documented in this file.
   (`insert_all`/`update_all`/`delete_all`) and the query that feeds the loop
   are allowed; only `.ex` files are checked.
 - **New check** `Rbtz.CredoChecks.Warning.RepoAllThenTrim` — forbids
-  filtering, counting, sorting or picking from a `Repo.all` result in Elixir
-  (`Enum.filter`, `Enum.count`, `length`, `hd`, `Enum.sort_by`,
-  `Enum.map(& &1.field)`, …). Loading every row to trim it in memory slows
-  down as the table grows; use `where`, `select`, `order_by`/`limit`,
-  `Repo.aggregate` or `Repo.exists?`.
+  counting, emptiness checks or picking rows from a `Repo.all` result in
+  Elixir (`Enum.count/1`, `length/1`, `Enum.empty?/1`, `hd/1`, `List.first/1`,
+  `Enum.take/2`, …). Loading every row to reduce it in memory slows down as
+  the table grows; use `Repo.aggregate`, `Repo.exists?` or `limit`. Only `.ex`
+  files are checked, and calls with a callback are left alone.
 - **New check** `Rbtz.CredoChecks.Warning.QuadraticAccumulation` — forbids
   `acc ++ [item]` on the accumulator of `Enum.reduce/3` and its variants,
   `for ... reduce:`, and recursive functions. Each `++` copies everything

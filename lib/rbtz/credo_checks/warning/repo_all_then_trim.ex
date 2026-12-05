@@ -5,60 +5,51 @@ defmodule Rbtz.CredoChecks.Warning.RepoAllThenTrim do
     category: :warning,
     explanations: [
       check: """
-      Forbids loading every row with `Repo.all` and then filtering,
-      counting, sorting or picking from the result in Elixir.
+      Forbids loading every row with `Repo.all` only to count it, check
+      it for emptiness, or pick a few rows from it in Elixir.
 
       The database sends every matching row, Ecto builds a struct for
-      each, and the code throws most of them away. It's fast with test
-      data and slows down, then runs out of memory, as the table grows.
-      Do the work in the query instead:
+      each, and the code keeps a number or a handful of them. It's fast
+      with test data and slows down, then runs out of memory, as the
+      table grows. Ask the database instead:
 
-      - `Enum.filter/reject/find` → `where`
-      - `Enum.count`, `length`, `Enum.sum`, `Enum.min/max` → `Repo.aggregate`
-      - `Enum.empty?/any?` → `Repo.exists?`
-      - `Enum.sort/sort_by/take/at`, `hd`, `List.first/last` → `order_by` + `limit`
-      - `Enum.map(& &1.field)` → `select`
+      - `Enum.count/1`, `length/1`, `Enum.sum/1`, `Enum.min/1`,
+        `Enum.max/1` → `Repo.aggregate`
+      - `Enum.empty?/1`, `Enum.any?/1` → `Repo.exists?`
+      - `hd/1`, `List.first/1`, `List.last/1`, `Enum.at/2`,
+        `Enum.take/2` → `order_by` + `limit`
 
-      Only the call directly after `Repo.all` is checked.
+      Only the call directly after `Repo.all` is checked, and only in
+      `.ex` files. Calls with a callback (`Enum.filter/2`,
+      `Enum.sort_by/2`, `Enum.count/2`) are left alone: their logic often
+      can't run in SQL.
 
       # Bad
 
-          query |> Repo.all() |> Enum.filter(& &1.active)
-
           query |> Repo.all() |> length()
+
+          query |> Repo.all() |> Enum.empty?()
 
       # Good
 
-          query |> where([u], u.active) |> Repo.all()
-
           Repo.aggregate(query, :count)
+
+          not Repo.exists?(query)
       """
     ]
 
-  @enum_trims [
-    :filter,
-    :reject,
-    :find,
-    :count,
-    :sum,
-    :min,
-    :max,
-    :min_by,
-    :max_by,
-    :sort,
-    :sort_by,
-    :take,
-    :at,
-    :empty?,
-    :any?
-  ]
+  @enum_reductions [count: 1, empty?: 1, any?: 1, sum: 1, min: 1, max: 1, at: 2, take: 2]
 
   @doc false
   @impl Credo.Check
   def run(%SourceFile{} = source_file, params) do
-    ctx = Context.build(source_file, params, __MODULE__)
-    result = Credo.Code.prewalk(source_file, &walk/2, ctx)
-    result.issues
+    if String.ends_with?(source_file.filename, ".ex") do
+      ctx = Context.build(source_file, params, __MODULE__)
+      result = Credo.Code.prewalk(source_file, &walk/2, ctx)
+      result.issues
+    else
+      []
+    end
   end
 
   defp walk({:|>, _, [subject, {call, meta, args}]} = ast, ctx) when is_list(args),
@@ -68,7 +59,7 @@ defmodule Rbtz.CredoChecks.Warning.RepoAllThenTrim do
   defp walk(ast, ctx), do: {ast, ctx}
 
   defp check({_, meta, [subject | _]} = call, ctx) do
-    case trim(call) do
+    case reduction(call) do
       {:ok, name} ->
         if repo_all?(subject), do: put_issue(ctx, issue_for(ctx, name, meta)), else: ctx
 
@@ -77,27 +68,16 @@ defmodule Rbtz.CredoChecks.Warning.RepoAllThenTrim do
     end
   end
 
-  defp trim({{:., _, [{:__aliases__, _, [:Enum]}, :map]}, _, [_, fun]}) do
-    if field_access?(fun), do: {:ok, "Enum.map"}, else: :error
+  defp reduction({{:., _, [{:__aliases__, _, [:Enum]}, fun]}, _, args}) do
+    if {fun, length(args)} in @enum_reductions, do: {:ok, "Enum.#{fun}"}, else: :error
   end
 
-  defp trim({{:., _, [{:__aliases__, _, [:Enum]}, fun]}, _, _}) when fun in @enum_trims,
-    do: {:ok, "Enum.#{fun}"}
+  defp reduction({{:., _, [{:__aliases__, _, [:List]}, fun]}, _, [_]})
+       when fun in [:first, :last],
+       do: {:ok, "List.#{fun}"}
 
-  defp trim({{:., _, [{:__aliases__, _, [:List]}, fun]}, _, [_]}) when fun in [:first, :last],
-    do: {:ok, "List.#{fun}"}
-
-  defp trim({fun, _, [_]}) when fun in [:hd, :length], do: {:ok, "#{fun}"}
-  defp trim(_call), do: :error
-
-  defp field_access?({:&, _, [{{:., _, [{:&, _, [1]}, _field]}, _, []}]}), do: true
-
-  defp field_access?(
-         {:fn, _, [{:->, _, [[{var, _, _}], {{:., _, [{var, _, _}, _field]}, _, []}]}]}
-       ),
-       do: true
-
-  defp field_access?(_fun), do: false
+  defp reduction({fun, _, [_]}) when fun in [:hd, :length], do: {:ok, "#{fun}"}
+  defp reduction(_call), do: :error
 
   defp repo_all?({:|>, _, [_query, call]}), do: repo_all?(call)
 
@@ -109,9 +89,9 @@ defmodule Rbtz.CredoChecks.Warning.RepoAllThenTrim do
   defp issue_for(ctx, name, meta) do
     format_issue(ctx,
       message:
-        "Do this in the query instead of `#{name}` after `Repo.all` — loading every row to " <>
-          "trim it in memory gets slower as the table grows (`where`, `select`, `limit`, " <>
-          "`Repo.aggregate`, `Repo.exists?`).",
+        "Ask the database instead of `#{name}` after `Repo.all` — loading every row to " <>
+          "reduce it in memory gets slower as the table grows (`Repo.aggregate`, " <>
+          "`Repo.exists?`, `limit`).",
       trigger: "Repo.all",
       line_no: meta[:line]
     )
