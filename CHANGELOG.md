@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck` —
+  requires `# credo:disable-*` comments to name the check they disable. A bare
+  one silences every check there, including issues that arrive later.
 - **New check** `Rbtz.CredoChecks.Warning.ObanWorkerWithoutQueue` — requires
   `queue:` on `use Oban.Worker` / `use Oban.Pro.Worker`. Without it jobs go to
   `:default`, and if the app doesn't start that queue they sit `available`

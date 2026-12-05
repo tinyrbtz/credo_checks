@@ -50,6 +50,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests`: Forbids `Application.put_env` / `Application.put_all_env` in test files — application env is global, so it forces `async: false` and an `on_exit` restore; stub a function that reads the value instead. `test_helper.exs` is exempt.
 - `Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate`: Requires tests that iterate a collection with `assert`/`refute` inside to first assert the collection is non-empty.
 - `Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil`: Requires boolean `data-*` attributes in HEEx to coalesce with `nil` (e.g. `data-disabled={@disabled || nil}`) so the attribute is omitted when falsy.
+- `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck`: Requires every `# credo:disable-*` comment to name the check it disables — a bare one silences every check on that line, range or file, including issues added later.
 - `Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap`: Requires destructuring `Keyword.validate!/2` results as a map (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`) instead of a keyword-list pattern, which depends on the caller's key order.
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
@@ -175,6 +176,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests, []},
     {Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate, []},
     {Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil, []},
+    {Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck, []},
     {Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap, []},
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
