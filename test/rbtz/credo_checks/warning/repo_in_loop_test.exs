@@ -46,15 +46,17 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoopTest do
       def e(teams), do: for(team <- teams, user <- Repo.all(Ecto.assoc(team, :users)), do: user)
       def f(users), do: Enum.reduce(users, 0, fn user, n -> n + Repo.aggregate(user, :count) end)
       def g(users), do: for(user <- users, Repo.exists?(user), do: user)
+      def h(users), do: for(table <- ["a", "b"], user <- users, do: Repo.query!(table, [user.id]))
+      def i(tables), do: Enum.each(@tables, fn t -> Enum.each(tables, &Repo.query!(t, [&1])) end)
     end
     """
     |> run()
     |> assert_issues(fn issues ->
-      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 5, 6, 7, 8, 9, 10]
+      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 5, 6, 7, 8, 9, 10, 11, 12]
     end)
   end
 
-  test "does not flag queries that feed the loop, bulk writes, or non-loop callbacks" do
+  test "does not flag queries that feed the loop, bulk writes, non-loop callbacks, or loops over a literal list or module attribute" do
     """
     defmodule MyApp.Accounts do
       alias MyApp.Repo
@@ -67,6 +69,9 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoopTest do
       def f(user), do: Repo.transaction(fn -> Repo.update!(user) end)
       def g(users), do: Enum.reduce(users, Repo.all(MyApp.Team), fn user, acc -> [user | acc] end)
       def h(users), do: Enum.map(users, &MyApp.Cache.get(&1.id))
+      def i, do: Enum.each(["holdings", "fmi_holdings"], &Repo.query!("UPDATE " <> &1))
+      def j, do: @tables |> Enum.flat_map(fn table -> Repo.query!(table).rows end)
+      def k, do: for(table <- @tables, do: Repo.query!(table))
     end
     """
     |> run()

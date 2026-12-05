@@ -48,8 +48,9 @@ All notable changes to this project will be documented in this file.
 - **New check** `Rbtz.CredoChecks.Warning.RepoInLoop` — forbids `Repo` calls
   inside `for` comprehensions and `Enum`/`Stream`/`Task.async_stream`
   callbacks, which run one query per item (N+1). Bulk writes
-  (`insert_all`/`update_all`/`delete_all`) and the query that feeds the loop
-  are allowed; only `.ex` files are checked.
+  (`insert_all`/`update_all`/`delete_all`), the query that feeds the loop,
+  and loops over a literal list or module attribute are allowed; only `.ex`
+  files are checked.
 - **New check** `Rbtz.CredoChecks.Warning.RepoAllThenTrim` — forbids
   counting, emptiness checks or picking rows from a `Repo.all` result in
   Elixir (`Enum.count/1`, `length/1`, `Enum.empty?/1`, `hd/1`, `List.first/1`,

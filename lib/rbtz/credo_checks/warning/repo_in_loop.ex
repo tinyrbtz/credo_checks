@@ -22,8 +22,11 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoop do
       allowed, since a loop over chunks with them is how batching is
       done. The query that produces the loop's list (the first `for`
       generator, the first argument of an `Enum` call) runs once and is
-      allowed too. Only `.ex` files are checked: tests, seeds and
-      migrations are scripts where a loop of inserts is expected.
+      allowed too, and so are loops over a literal list or a module
+      attribute: their length is fixed in the code, so they make a known
+      number of queries, not one per row. Only `.ex` files are checked:
+      tests, seeds and migrations are scripts where a loop of inserts is
+      expected.
 
       # Bad
 
@@ -49,8 +52,10 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoop do
     end
   end
 
-  defp scan({:for, _, [first | rest]}, in_loop?, ctx),
-    do: scan(rest, true, scan(first, in_loop?, ctx))
+  defp scan({:for, _, [first | rest] = clauses}, in_loop?, ctx) do
+    generators = for {:<-, _, [_pattern, enum]} <- clauses, do: enum
+    scan(rest, in_loop? or not Enum.all?(generators, &bounded?/1), scan(first, in_loop?, ctx))
+  end
 
   defp scan(
          {:|>, _, [subject, {{:., _, [{:__aliases__, _, [mod]}, _]} = call, meta, args}]},
@@ -62,7 +67,8 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoop do
 
   defp scan({{:., _, [{:__aliases__, _, [mod]}, fun]}, _, [enum | rest]}, in_loop?, ctx)
        when mod in [:Enum, :Stream] or (mod == :Task and fun == :async_stream) do
-    Enum.reduce(rest, scan(enum, in_loop?, ctx), &scan_arg(&1, in_loop?, &2))
+    callback_in_loop? = in_loop? or not bounded?(enum)
+    Enum.reduce(rest, scan(enum, in_loop?, ctx), &scan_arg(&1, in_loop?, callback_in_loop?, &2))
   end
 
   defp scan({{:., _, [{:__aliases__, _, parts}, fun]}, meta, args}, in_loop?, ctx)
@@ -83,10 +89,15 @@ defmodule Rbtz.CredoChecks.Warning.RepoInLoop do
 
   defp scan(_leaf, _in_loop?, ctx), do: ctx
 
-  defp scan_arg({callback, _, _} = arg, _in_loop?, ctx) when callback in [:fn, :&],
-    do: scan(arg, true, ctx)
+  defp scan_arg({callback, _, _} = arg, _in_loop?, callback_in_loop?, ctx)
+       when callback in [:fn, :&],
+       do: scan(arg, callback_in_loop?, ctx)
 
-  defp scan_arg(arg, in_loop?, ctx), do: scan(arg, in_loop?, ctx)
+  defp scan_arg(arg, in_loop?, _callback_in_loop?, ctx), do: scan(arg, in_loop?, ctx)
+
+  defp bounded?(list) when is_list(list), do: true
+  defp bounded?({:@, _, [{name, _, context}]}) when is_atom(name) and is_atom(context), do: true
+  defp bounded?(_enum), do: false
 
   defp issue_for(ctx, fun, meta) do
     format_issue(ctx,
