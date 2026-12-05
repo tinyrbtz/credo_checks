@@ -66,15 +66,16 @@ defmodule Rbtz.CredoChecks.Warning.LimitWithoutStableOrderTest do
       def e(ids), do: Enum.map(ids, fn id -> from(p in MyApp.Post, where: p.id == ^id, limit: 2) end)
       def f, do: MyApp.Post |> distinct(true) |> select([p], {p.day, p.title}) |> order_by(:day) |> limit(5)
       def g, do: MyApp.Post |> select([p], p.day) |> order_by(:day) |> limit(5)
+      def h, do: MyApp.Post |> group_by([p], p.day) |> order_by([p], desc: max(p.score)) |> limit(5)
     end
     """
     |> run()
     |> assert_issues(fn issues ->
-      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 5, 6, 7, 8, 9, 10]
+      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 5, 6, 7, 8, 9, 10, 11]
     end)
   end
 
-  test "does not flag stable orders, distinct ordered selects, `limit(1)` alone, dynamic orders, or variable bases" do
+  test "does not flag stable orders, distinct ordered selects, grouped queries ordered by their groups, `limit(1)` alone, dynamic orders, or variable bases" do
     """
     defmodule MyApp.Posts do
       import Ecto.Query
@@ -93,6 +94,8 @@ defmodule Rbtz.CredoChecks.Warning.LimitWithoutStableOrderTest do
       def l, do: from(p in "posts", order_by: fragment("random()"), limit: 3)
       def m, do: MyApp.Post |> distinct(true) |> select([p], p.day) |> order_by(desc: :day) |> limit(5)
       def n, do: from(p in MyApp.Post, distinct: true, select: {p.day, p.kind}, order_by: [p.kind, p.day], limit: 5)
+      def o, do: MyApp.Post |> group_by([p], p.day) |> order_by([p], desc: p.day) |> limit(5) |> select([p], count(p.id))
+      def p, do: from(p in MyApp.Post, group_by: [p.day, p.kind], order_by: [p.kind, p.day], limit: 5, select: count(p.id))
     end
     """
     |> run()

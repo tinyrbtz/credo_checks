@@ -42,8 +42,9 @@ All notable changes to this project will be documented in this file.
   Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`,
   default `[:id]`). Without one, the rows returned can change between calls
   and pages repeat or skip rows. Queries built on a variable or function
-  call, dynamic orders (`^order`, `fragment`), `limit(1)` with no order, and
-  `distinct(true)` queries ordered by every field they select are skipped.
+  call, dynamic orders (`^order`, `fragment`), `limit(1)` with no order,
+  `distinct(true)` queries ordered by every field they select, and
+  `group_by` queries ordered by every field they group by are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.RepoInLoop` — forbids `Repo` calls
   inside `for` comprehensions and `Enum`/`Stream`/`Task.async_stream`
   callbacks, which run one query per item (N+1). Bulk writes
