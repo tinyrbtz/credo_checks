@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.ObanWorkerWithoutQueue` — requires
+  `queue:` on `use Oban.Worker` / `use Oban.Pro.Worker`. Without it jobs go to
+  `:default`, and if the app doesn't start that queue they sit `available`
+  forever without an error.
 - **New check** `Rbtz.CredoChecks.Warning.PipePrecedence` — requires
   parentheses around an operator expression on the left of `|>`
   (`<>`, `++`, `--`, `in`, `not in`, arithmetic): `|>` binds more
