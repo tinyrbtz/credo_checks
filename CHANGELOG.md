@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UnhandledInfoMessage` — requires
+  messages a LiveView or GenServer sends itself (`send(self(), ...)`,
+  `Process.send_after/3`, `:timer.send_interval/2`, …) to match a
+  `handle_info/2` clause, and modules that subscribe to PubSub to define
+  `handle_info/2`. An unmatched message crashes a LiveView only when it
+  arrives. LiveComponents and helper modules, which run in their caller's
+  process, are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent` — requires
   every literal event a LiveView template sends to itself (`phx-click`,
   `phx-submit`, `phx-change`, … and `JS.push`) to have a matching
