@@ -70,6 +70,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.PreferGetFieldOnChangeset`: Requires `Ecto.Changeset.get_field/2` over `changeset.field` or `changeset[:field]` — direct access returns the original field, not the changeset's current (potentially changed) value, which is a frequent source of subtle bugs.
 - `Rbtz.CredoChecks.Warning.PushEventSocketBinding`: Requires the result of `push_event/3` to be reassigned to `socket`.
 - `Rbtz.CredoChecks.Warning.QuadraticAccumulation`: Forbids appending to an accumulator with `++` in `Enum.reduce`-style callbacks, `for ... reduce:` and recursive functions — every iteration copies the whole list. Prepend and `Enum.reverse/1` once.
+- `Rbtz.CredoChecks.Warning.RepoAllThenTrim`: Forbids filtering, counting, sorting or picking from a `Repo.all` result in Elixir (`Enum.filter`, `Enum.count`, `length`, `hd`, `Enum.map(& &1.field)`, …) — do it in the query with `where`, `select`, `limit`, `Repo.aggregate` or `Repo.exists?`.
 - `Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit`: Requires test modules that mock HTTP with `Req.Test.stub`/`expect` to call `Req.Test.verify_on_exit!/0` in a `setup`/`setup_all` block.
 - `Rbtz.CredoChecks.Warning.SetMimicGlobal`: Forbids enabling Mimic in global mode (`set_mimic_global`) inside test files.
 - `Rbtz.CredoChecks.Warning.SortToPickOne`: Forbids sorting a list only to take one element (`Enum.sort |> hd()`, `List.first`, `List.last`, `Enum.at(0)`, `Enum.take(1)`) — use `Enum.min/max` or `min_by/max_by`, one pass instead of a full sort.
@@ -206,6 +207,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.PreferGetFieldOnChangeset, []},
     {Rbtz.CredoChecks.Warning.PushEventSocketBinding, []},
     {Rbtz.CredoChecks.Warning.QuadraticAccumulation, []},
+    {Rbtz.CredoChecks.Warning.RepoAllThenTrim, []},
     {Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit, []},
     {Rbtz.CredoChecks.Warning.SetMimicGlobal, []},
     {Rbtz.CredoChecks.Warning.SortToPickOne, []},
