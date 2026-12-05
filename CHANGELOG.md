@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.LimitWithoutStableOrder` — requires
+  Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`,
+  default `[:id]`). Without one, the rows returned can change between calls
+  and pages repeat or skip rows. Queries built on a variable or function
+  call, dynamic orders (`^order`, `fragment`) and `limit(1)` with no order are
+  skipped.
 - **New check** `Rbtz.CredoChecks.Warning.RepoInLoop` — forbids `Repo` calls
   inside `for` comprehensions and `Enum`/`Stream`/`Task.async_stream`
   callbacks, which run one query per item (N+1). Bulk writes
