@@ -67,6 +67,10 @@ defmodule Rbtz.CredoChecks.Warning.StructUpdateBeforeChangesetTest do
       def f(user, attrs), do: Ecto.Type.cast(Map.put(user, :x, 1), attrs)
       def g(attrs), do: Enum.map(attrs, &change/1)
       def h(fun, user), do: fun.(Map.put(user, :renamed, true))
+      def i(attrs), do: attrs |> Map.put(:renamed, true) |> MyApp.User.signup_changeset()
+      def j(user, attrs), do: user |> MyApp.User.changeset(Map.merge(attrs, %{renamed: true}))
+      def k(ids, attrs), do: MyApp.User |> struct!(ids) |> MyApp.User.changeset(attrs)
+      def l(ids, attrs), do: MyApp.User.changeset(struct(MyApp.User, ids), attrs)
     end
     """
     |> run()

@@ -15,9 +15,12 @@ defmodule Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset do
       keeps the old one. Put the value on the changeset instead, with
       `put_change/3` or `change/2`.
 
-      The check fires when the updated struct is the first argument to a
-      function whose name ends in `changeset`, or to `change/2` or
-      `cast/4` (local or `Ecto.Changeset`).
+      The check fires when the updated struct is the first of two or more
+      arguments to a function whose name ends in `changeset` (a
+      one-argument changeset takes attrs, not a struct), or the first
+      argument to `change/2` or `cast/4` (local or `Ecto.Changeset`). A
+      fresh struct built with `struct(Module, ...)` is fine: an insert
+      writes all of its fields.
 
       # Bad
 
@@ -44,39 +47,44 @@ defmodule Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset do
     result.issues
   end
 
-  defp walk({:|>, meta, [subject, call]} = ast, ctx), do: check(ast, ctx, call, subject, meta)
-  defp walk({_, meta, [subject | _]} = ast, ctx), do: check(ast, ctx, ast, subject, meta)
-  defp walk(ast, ctx), do: {ast, ctx}
-
-  defp check(ast, ctx, call, subject, meta) do
-    if changeset_call?(call) and updated?(subject),
-      do: {ast, put_issue(ctx, issue_for(ctx, meta))},
-      else: {ast, ctx}
+  defp walk({:|>, meta, [subject, {form, call_meta, args}]}, ctx) when is_list(args) do
+    {_call, ctx} = check({form, call_meta, [subject | args]}, ctx, meta)
+    {{:|>, meta, [subject, {:__block__, [], args}]}, ctx}
   end
 
-  defp changeset_call?({{:., _, [{:__aliases__, _, [:Ecto, :Changeset]}, name]}, _, args})
-       when name in @changeset_functions and is_list(args),
+  defp walk({_, meta, [_ | _]} = ast, ctx), do: check(ast, ctx, meta)
+  defp walk(ast, ctx), do: {ast, ctx}
+
+  defp check({_, _, [subject | _]} = call, ctx, meta) do
+    if changeset_call?(call) and updated?(subject),
+      do: {call, put_issue(ctx, issue_for(ctx, meta))},
+      else: {call, ctx}
+  end
+
+  defp changeset_call?({{:., _, [{:__aliases__, _, [:Ecto, :Changeset]}, name]}, _, _args})
+       when name in @changeset_functions,
        do: true
 
-  defp changeset_call?({{:., _, [_module, name]}, _, args}) when is_list(args),
-    do: changeset_name?(name)
+  defp changeset_call?({{:., _, [_module, name]}, _, args}),
+    do: changeset_name?(name, args)
 
-  defp changeset_call?({name, _, args}) when name in @changeset_functions and is_list(args),
-    do: true
-
-  defp changeset_call?({name, _, args}) when is_atom(name) and is_list(args),
-    do: changeset_name?(name)
-
+  defp changeset_call?({name, _, _args}) when name in @changeset_functions, do: true
+  defp changeset_call?({name, _, args}) when is_atom(name), do: changeset_name?(name, args)
   defp changeset_call?(_ast), do: false
 
-  defp changeset_name?(name), do: name |> Atom.to_string() |> String.ends_with?("changeset")
+  defp changeset_name?(name, args) do
+    length(args) >= 2 and name |> Atom.to_string() |> String.ends_with?("changeset")
+  end
+
+  defp updated?({:|>, _, [subject, {form, meta, args}]}) when is_list(args),
+    do: updated?({form, meta, [subject | args]})
 
   defp updated?({:%{}, _, [{:|, _, _}]}), do: true
-  defp updated?({:|>, _, [_subject, call]}), do: updated?(call)
 
   defp updated?({{:., _, [{:__aliases__, _, [:Map]}, name]}, _, _}) when name in [:put, :merge],
     do: true
 
+  defp updated?({name, _, [{:__aliases__, _, _} | _]}) when name in [:struct, :struct!], do: false
   defp updated?({name, _, args}) when name in [:struct, :struct!] and is_list(args), do: true
   defp updated?(_ast), do: false
 
