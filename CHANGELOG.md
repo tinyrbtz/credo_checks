@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.AppModuleInMigration` — forbids
+  referencing the app's own modules (schemas, contexts) from Ecto migrations.
+  A migration runs the app code as deployed, so a later schema or function
+  change breaks it on a fresh database or silently changes what it does.
+  Modules ending in `MigrationHelpers` are allowed; set `allowed_suffixes:` to
+  change that.
 - **New check** `Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault` —
   forbids adding a `null: false` column (or `timestamps()`) without a
   `default:` to an existing table. The migration passes on empty test and dev
