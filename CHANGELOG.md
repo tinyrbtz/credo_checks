@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset` —
+  forbids updating a struct (`%{s | ...}`, `Map.put/3`, `Map.merge/2`,
+  `struct/2`) and then building a changeset from it. The value becomes part of
+  the changeset's data rather than a change, so `Repo.update/2` silently
+  doesn't write it; use `put_change/3`.
 - **New check** `Rbtz.CredoChecks.Warning.UnescapedLikeInput` — requires
   values interpolated or concatenated into an Ecto `like`/`ilike` pattern to
   be escaped (`escape_like/1` by default; set `escape_functions:`). Unescaped,
