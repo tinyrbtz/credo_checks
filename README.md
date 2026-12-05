@@ -50,6 +50,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.AppModuleInMigration`: Forbids referencing the app's own modules (schemas, contexts) from Ecto migrations — the migration runs the code as deployed, so later changes break or alter it. Modules ending in `MigrationHelpers` are allowed (`allowed_suffixes:`).
 - `Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests`: Forbids `Application.put_env` / `Application.put_all_env` in test files — application env is global, so it forces `async: false` and an `on_exit` restore; stub a function that reads the value instead. `test_helper.exs` is exempt.
 - `Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate`: Requires tests that iterate a collection with `assert`/`refute` inside to first assert the collection is non-empty.
+- `Rbtz.CredoChecks.Warning.BlockingCallInLiveView`: Forbids blocking calls (`Process.sleep`, `Task.await`, `receive` without `after`, `Req` and other `modules:`) in LiveView/LiveComponent `mount`, `handle_params`, `handle_event`, `handle_info` and `update` — the page can't respond until they return. Use `start_async/3` or `assign_async/3`.
 - `Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil`: Requires boolean `data-*` attributes in HEEx to coalesce with `nil` (e.g. `data-disabled={@disabled || nil}`) so the attribute is omitted when falsy.
 - `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck`: Requires every `# credo:disable-*` comment to name the check it disables — a bare one silences every check on that line, range or file, including issues added later.
 - `Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap`: Requires destructuring `Keyword.validate!/2` results as a map (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`) instead of a keyword-list pattern, which depends on the caller's key order.
@@ -190,6 +191,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.AppModuleInMigration, []},
     {Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests, []},
     {Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate, []},
+    {Rbtz.CredoChecks.Warning.BlockingCallInLiveView, []},
     {Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil, []},
     {Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck, []},
     {Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap, []},

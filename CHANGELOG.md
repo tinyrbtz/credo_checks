@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.BlockingCallInLiveView` — forbids
+  `Process.sleep`, `:timer.sleep`, `Task.await`, `receive` without `after`
+  and `Req` calls (add HTTP clients with `modules:`) in LiveView and
+  LiveComponent callbacks. The page can't respond while the callback waits;
+  use `start_async/3` or `assign_async/3`.
 - **New check** `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate` — forbids
   `Repo` and `Req` calls in HEEx templates, which run on every render. Add
   context modules with `modules:`.
