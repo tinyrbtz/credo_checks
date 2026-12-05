@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.QuadraticAccumulation` — forbids
+  `acc ++ [item]` on the accumulator of `Enum.reduce/3` and its variants,
+  `for ... reduce:`, and recursive functions. Each `++` copies everything
+  collected so far, so the loop is quadratic; prepend and `Enum.reverse/1`
+  once.
 - **New check** `Rbtz.CredoChecks.Warning.EnumAtInLoop` — forbids indexing
   a list by a loop variable with `Enum.at/2`, `Enum.fetch/2` or
   `Enum.fetch!/2` inside `for` or an `Enum`/`Stream` callback. Each call walks
