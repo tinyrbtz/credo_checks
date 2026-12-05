@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UntrackedTemplateVariable` —
+  forbids assigning variables in HEEx templates (`<% total = ... %>`) and
+  using `assigns` itself in template expressions. LiveView can't change-track
+  either and doesn't warn about them, so they re-render on every change.
 - **New check** `Rbtz.CredoChecks.Warning.BlockingCallInLiveView` — forbids
   `Process.sleep`, `:timer.sleep`, `Task.await`, `receive` without `after`
   and `Req` calls (add HTTP clients with `modules:`) in LiveView and
