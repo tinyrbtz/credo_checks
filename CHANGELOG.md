@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault` —
+  forbids adding a `null: false` column (or `timestamps()`) without a
+  `default:` to an existing table. The migration passes on empty test and dev
+  tables and fails in production, where the table has rows.
 - **New check** `Rbtz.CredoChecks.Warning.NoCoverallsIgnore` — forbids
   `# coveralls-ignore-*` markers, which keep the coverage number up while the
   code runs untested. Test the code, or delete it if nothing needs it.
