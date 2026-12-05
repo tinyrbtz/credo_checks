@@ -50,6 +50,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests`: Forbids `Application.put_env` / `Application.put_all_env` in test files — application env is global, so it forces `async: false` and an `on_exit` restore; stub a function that reads the value instead. `test_helper.exs` is exempt.
 - `Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate`: Requires tests that iterate a collection with `assert`/`refute` inside to first assert the collection is non-empty.
 - `Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil`: Requires boolean `data-*` attributes in HEEx to coalesce with `nil` (e.g. `data-disabled={@disabled || nil}`) so the attribute is omitted when falsy.
+- `Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap`: Requires destructuring `Keyword.validate!/2` results as a map (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`) instead of a keyword-list pattern, which depends on the caller's key order.
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
@@ -63,7 +64,6 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.PushEventSocketBinding`: Requires the result of `push_event/3` to be reassigned to `socket`.
 - `Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit`: Requires test modules that mock HTTP with `Req.Test.stub`/`expect` to call `Req.Test.verify_on_exit!/0` in a `setup`/`setup_all` block.
 - `Rbtz.CredoChecks.Warning.SetMimicGlobal`: Forbids enabling Mimic in global mode (`set_mimic_global`) inside test files.
-- `Rbtz.CredoChecks.Warning.SortKeywordValidateResult`: Requires `Enum.sort/1` between `Keyword.validate!/2` and any binding that pattern-matches the result — unsorted results can silently break pattern matches on keyword list order.
 - `Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr`: Forbids string interpolation inside HEEx `class=` attributes — Tailwind's static class extractor can't see interpolated classes, so they silently don't ship in the compiled CSS.
 - `Rbtz.CredoChecks.Warning.UnmatchedRepoUpdateAll`: Requires pattern-matching `Repo.update_all` results under `lib/` (`{1, nil} = ...` when exactly one row should change, at minimum `{_, nil} = ...`) — flags a dropped statement or a match against `_` / `_name`, since an update that matches no rows is otherwise silent.
 - `Rbtz.CredoChecks.Warning.UnnamedOtpProcess`: Requires `DynamicSupervisor` and `Registry` child specs to declare a `:name`.
@@ -174,6 +174,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.ApplicationPutEnvInTests, []},
     {Rbtz.CredoChecks.Warning.AssertNonEmptyBeforeIterate, []},
     {Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil, []},
+    {Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap, []},
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
@@ -187,7 +188,6 @@ enabled:
     {Rbtz.CredoChecks.Warning.PushEventSocketBinding, []},
     {Rbtz.CredoChecks.Warning.ReqTestWithoutVerifyOnExit, []},
     {Rbtz.CredoChecks.Warning.SetMimicGlobal, []},
-    {Rbtz.CredoChecks.Warning.SortKeywordValidateResult, []},
     {Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr, []},
     {Rbtz.CredoChecks.Warning.UnmatchedRepoUpdateAll, []},
     {Rbtz.CredoChecks.Warning.UnnamedOtpProcess, []}

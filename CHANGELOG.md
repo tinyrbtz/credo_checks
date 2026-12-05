@@ -17,6 +17,12 @@ All notable changes to this project will be documented in this file.
   multiple interpolated values. `mix format` wraps class lists, and long
   class strings are left to the formatter. Remove any `max_line_length:`
   replacement.
+- **Renamed** `Warning.SortKeywordValidateResult` to
+  `Warning.DestructureKeywordValidateAsMap`, and it now requires matching
+  `Keyword.validate!/2` results as a map
+  (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`). Keyword-list
+  patterns are flagged whether or not they're sorted first, piped calls are
+  checked too, and binding the result to a variable is no longer flagged.
 - **Renamed** `Readability.AtomHttpStatusCodes` to
   `Readability.HttpStatusCodeStyle`, and it now requires **integer** status
   codes in test files (`json_response(conn, 200)`, `assert_error_sent 404, ...`,
