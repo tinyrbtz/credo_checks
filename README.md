@@ -56,6 +56,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
+- `Rbtz.CredoChecks.Warning.MembershipInMapKeys`: Forbids testing key membership through `Map.keys/1` (`key in Map.keys(map)`, `Enum.member?(Map.keys(map), key)`) — use the constant-time `Map.has_key?/2`.
 - `Rbtz.CredoChecks.Warning.NoCoverallsIgnore`: Forbids `# coveralls-ignore-*` markers — test the code, or delete it if nothing needs it.
 - `Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault`: Forbids adding a `null: false` column (or `timestamps()`) without a `default:` inside `alter table` in a migration — it fails on any table that already has rows, which tests and fresh dev databases don't catch. Tables created in the same migration are skipped.
 - `Rbtz.CredoChecks.Warning.ObanUniqueOptions`: Requires `use Oban.Worker` / `use Oban.Pro.Worker` with a literal `unique:` (or `unique: true`) to state `period:` — Oban's default dedupes for only 60 seconds — and to pair `period: :infinity` with `states: :incomplete`, since the default states block re-enqueueing once a job completes. When `perform/1` reads the job's args, it also requires `keys:`, since comparing the full args lets duplicates through once an arg outside the job's identity is added. Finite periods and computed values are left alone.
@@ -185,6 +186,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
+    {Rbtz.CredoChecks.Warning.MembershipInMapKeys, []},
     {Rbtz.CredoChecks.Warning.NoCoverallsIgnore, []},
     {Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault, []},
     {Rbtz.CredoChecks.Warning.ObanUniqueOptions, []},

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.MembershipInMapKeys` — forbids
+  `key in Map.keys(map)` and `Enum.member?(Map.keys(map), key)`, which build
+  and scan a list of every key; use `Map.has_key?/2`.
 - **New check** `Rbtz.CredoChecks.Warning.AppModuleInMigration` — forbids
   referencing the app's own modules (schemas, contexts) from Ecto migrations.
   A migration runs the app code as deployed, so a later schema or function
