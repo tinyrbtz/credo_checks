@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent` — requires
+  every literal event a LiveView template sends to itself (`phx-click`,
+  `phx-submit`, `phx-change`, … and `JS.push`) to have a matching
+  `handle_event/3` clause, and in a LiveComponent every event targeted at
+  `@myself`. A missing clause compiles and renders, then crashes the
+  LiveView when the event fires. Modules with a catch-all `handle_event` or
+  an `attach_hook` are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.UntrackedTemplateVariable` —
   forbids assigning variables in HEEx templates (`<% total = ... %>`) and
   using `assigns` itself in template expressions. LiveView can't change-track
