@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.SortToPickOne` — forbids sorting
+  a list only to take its first or last element (`hd/1`, `List.first/1`,
+  `List.last/1`, `Enum.at(_, 0)`, `Enum.take(_, 1)`); use `Enum.min/max` or
+  `min_by/max_by`, which take one pass.
 - **New check** `Rbtz.CredoChecks.Warning.MembershipInMapKeys` — forbids
   `key in Map.keys(map)` and `Enum.member?(Map.keys(map), key)`, which build
   and scan a list of every key; use `Map.has_key?/2`.
