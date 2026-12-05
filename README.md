@@ -87,7 +87,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent`: Requires every literal event a LiveView template sends to itself (`phx-click`, `phx-submit`, `phx-change`, … and `JS.push`) to have a `handle_event/3` clause — and in a LiveComponent, every event targeted at `@myself`. A missing clause crashes the LiveView only when the event fires.
 - `Rbtz.CredoChecks.Warning.UnmatchedRepoUpdateAll`: Requires pattern-matching `Repo.update_all` results under `lib/` (`{1, nil} = ...` when exactly one row should change, at minimum `{_, nil} = ...`) — flags a dropped statement or a match against `_` / `_name`, since an update that matches no rows is otherwise silent.
 - `Rbtz.CredoChecks.Warning.UnnamedOtpProcess`: Requires `DynamicSupervisor` and `Registry` child specs to declare a `:name`.
-- `Rbtz.CredoChecks.Warning.UntrackedTemplateVariable`: Forbids assigning variables in HEEx (`<% total = ... %>`) and passing `assigns` itself in template expressions — LiveView can't change-track either, so they re-render on every change.
+- `Rbtz.CredoChecks.Warning.UntrackedTemplateVariable`: Forbids assigning variables in HEEx (`<% total = ... %>`) and passing `assigns` itself in template expressions in LiveViews and LiveComponents — LiveView can't change-track either, so they re-render on every change.
 
 ## Installation and configuration
 

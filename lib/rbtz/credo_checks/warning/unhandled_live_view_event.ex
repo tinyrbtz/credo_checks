@@ -41,6 +41,7 @@ defmodule Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent do
     ]
 
   alias Rbtz.CredoChecks.HeexSource
+  alias Rbtz.CredoChecks.LiveViewSource
 
   @event_attrs ~w(
     phx-click
@@ -64,7 +65,7 @@ defmodule Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent do
   def run(%SourceFile{} = source_file, params) do
     ast = SourceFile.ast(source_file)
 
-    with {:ok, kind} <- live_kind(ast),
+    with kind when kind != nil <- LiveViewSource.kind(ast),
          {:ok, handled} <- handled_events(ast) do
       ctx = Context.build(source_file, params, __MODULE__)
       wanted = if kind == :live_view, do: nil, else: "@myself"
@@ -77,31 +78,9 @@ defmodule Rbtz.CredoChecks.Warning.UnhandledLiveViewEvent do
 
       Enum.uniq(issues)
     else
-      :skip -> []
+      _skip -> []
     end
   end
-
-  defp live_kind(ast) do
-    {_ast, kinds} = Macro.prewalk(ast, [], &collect_kind/2)
-
-    cond do
-      :live_component in kinds -> {:ok, :live_component}
-      :live_view in kinds -> {:ok, :live_view}
-      true -> :skip
-    end
-  end
-
-  defp collect_kind({:use, _, [_module, kind]} = node, kinds)
-       when kind in [:live_view, :live_component],
-       do: {node, [kind | kinds]}
-
-  defp collect_kind({:use, _, [{:__aliases__, _, [:Phoenix, :LiveView]} | _]} = node, kinds),
-    do: {node, [:live_view | kinds]}
-
-  defp collect_kind({:use, _, [{:__aliases__, _, [:Phoenix, :LiveComponent]} | _]} = node, kinds),
-    do: {node, [:live_component | kinds]}
-
-  defp collect_kind(node, kinds), do: {node, kinds}
 
   defp handled_events(ast) do
     {_ast, result} = Macro.prewalk(ast, {:ok, []}, &collect_handled/2)

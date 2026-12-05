@@ -21,6 +21,8 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariableTest do
   test "flags a variable assigned in the template" do
     ~S'''
     defmodule MyAppWeb.CartLive do
+      use MyAppWeb, :live_view
+
       def render(assigns) do
         ~H"""
         <h1>Cart</h1>
@@ -32,7 +34,7 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariableTest do
     '''
     |> run()
     |> assert_issue(fn issue ->
-      assert issue.line_no == 5
+      assert issue.line_no == 7
       assert issue.trigger == "total"
       assert issue.message =~ "`@total`"
     end)
@@ -41,6 +43,8 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariableTest do
   test "flags bare `assigns` in expressions" do
     ~S'''
     defmodule MyAppWeb.CartLive do
+      use MyAppWeb, :live_view
+
       def render(assigns) do
         ~H"""
         <p>{summary(assigns)}</p>
@@ -57,14 +61,38 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariableTest do
     '''
     |> run()
     |> assert_issues(fn issues ->
-      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 5, 7]
+      assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [6, 7, 9]
       assert Enum.all?(issues, &(&1.trigger == "assigns"))
     end)
+  end
+
+  test "only checks LiveViews and LiveComponents" do
+    ~S'''
+    defmodule MyAppWeb.CartComponent do
+      use Phoenix.LiveComponent
+
+      def render(assigns), do: ~H"<p>{summary(assigns)}</p>"
+    end
+    '''
+    |> run()
+    |> assert_issue()
+
+    ~S'''
+    defmodule MyAppWeb.PageHTML do
+      use MyAppWeb, :html
+
+      def show(assigns), do: ~H"<.sections {assigns} />"
+    end
+    '''
+    |> run()
+    |> refute_issues()
   end
 
   test "does not flag assigns, control flow, comparisons, text, or unterminated tags" do
     ~S'''
     defmodule MyAppWeb.CartLive do
+      use MyAppWeb, :live_view
+
       def render(assigns) do
         ~H"""
         <p>The owner assigns items to carts.</p>

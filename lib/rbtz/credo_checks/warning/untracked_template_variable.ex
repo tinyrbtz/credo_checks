@@ -15,6 +15,9 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariable do
       re-sent on every change. LiveView warns about variables defined
       outside the template, but not about these.
 
+      Only LiveView and LiveComponent modules are checked: controller
+      templates render once, so change tracking doesn't apply to them.
+
       Compute the value before rendering (in the callback, or with
       `assign/3` at the top of a function component) and render the
       assign; pass helpers the specific assigns they need.
@@ -37,17 +40,22 @@ defmodule Rbtz.CredoChecks.Warning.UntrackedTemplateVariable do
     ]
 
   alias Rbtz.CredoChecks.HeexSource
+  alias Rbtz.CredoChecks.LiveViewSource
 
   @doc false
   @impl Credo.Check
   def run(%SourceFile{} = source_file, params) do
-    ctx = Context.build(source_file, params, __MODULE__)
+    if source_file |> SourceFile.ast() |> LiveViewSource.kind() do
+      ctx = Context.build(source_file, params, __MODULE__)
 
-    source_file
-    |> HeexSource.templates()
-    |> Enum.reduce(ctx, &scan_template/2)
-    |> Map.fetch!(:issues)
-    |> Enum.reverse()
+      source_file
+      |> HeexSource.templates()
+      |> Enum.reduce(ctx, &scan_template/2)
+      |> Map.fetch!(:issues)
+      |> Enum.reverse()
+    else
+      []
+    end
   end
 
   defp scan_template({heex, line_fn}, ctx) do
