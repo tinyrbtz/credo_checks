@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UnescapedLikeInput` — requires
+  values interpolated or concatenated into an Ecto `like`/`ilike` pattern to
+  be escaped (`escape_like/1` by default; set `escape_functions:`). Unescaped,
+  `%` and `_` in user input act as wildcards, so searching for `%` matches
+  every row.
 - **New check** `Rbtz.CredoChecks.Warning.SortToPickOne` — forbids sorting
   a list only to take its first or last element (`hd/1`, `List.first/1`,
   `List.last/1`, `Enum.at(_, 0)`, `Enum.take(_, 1)`); use `Enum.min/max` or
