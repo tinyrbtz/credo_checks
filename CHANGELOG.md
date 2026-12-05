@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.NoCoverallsIgnore` — forbids
+  `# coveralls-ignore-*` markers, which keep the coverage number up while the
+  code runs untested. Test the code, or delete it if nothing needs it.
 - **New check** `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck` —
   requires `# credo:disable-*` comments to name the check they disable. A bare
   one silences every check there, including issues that arrive later.
