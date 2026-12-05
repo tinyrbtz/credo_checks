@@ -66,6 +66,40 @@ defmodule Rbtz.CredoChecks.HeexSourceTest do
       assert line_fn.(999) == 3
     end
 
+    test "reads the template colocated with a LiveView" do
+      @tmp |> Path.join("my_live.html.heex") |> File.write!("<p>colocated</p>")
+
+      src =
+        Credo.SourceFile.parse(
+          """
+          defmodule MyLive do
+            use Phoenix.LiveView
+          end
+          """,
+          Path.join(@tmp, "my_live.ex")
+        )
+
+      assert [{"<p>colocated</p>", line_fn}] = HeexSource.templates(src)
+      assert line_fn.(5) == 1
+    end
+
+    test "reads a colocated template once when embed_templates also matches it" do
+      @tmp |> Path.join("my_live.html.heex") |> File.write!("<p>colocated</p>")
+
+      src =
+        Credo.SourceFile.parse(
+          """
+          defmodule MyLive do
+            use Phoenix.Component
+            embed_templates "my_live"
+          end
+          """,
+          Path.join(@tmp, "my_live.ex")
+        )
+
+      assert [{"<p>colocated</p>", _line_fn}] = HeexSource.templates(src)
+    end
+
     test "honours embed_templates root: option" do
       templates_dir = Path.join(@tmp, "templates")
       File.mkdir_p!(templates_dir)

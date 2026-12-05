@@ -15,6 +15,9 @@ defmodule Rbtz.CredoChecks.HeexSource do
   since the first line of heredoc content sits on the source line *after* the
   opening delimiter.
 
+  A LiveView's colocated template (`my_live.html.heex` next to `my_live.ex`)
+  is returned too, with `line_fn.(_)` returning 1.
+
   For `embed_templates`, the template contents live in a separate
   `.html.heex` file — Credo's `format_issue` can only reference lines that
   exist in the `.ex` source file, so `line_fn.(_)` always returns the line
@@ -49,7 +52,17 @@ defmodule Rbtz.CredoChecks.HeexSource do
       |> Credo.SourceFile.ast()
       |> Macro.prewalk([], &collect(&1, &2, source_file))
 
-    Enum.reverse(acc)
+    acc
+    |> add_colocated(source_file.filename)
+    |> Enum.reverse()
+    |> Enum.uniq_by(&elem(&1, 0))
+  end
+
+  defp add_colocated(acc, filename) do
+    case File.read(Path.rootname(filename) <> ".html.heex") do
+      {:ok, contents} -> [{contents, fn _off -> 1 end} | acc]
+      {:error, _} -> acc
+    end
   end
 
   defp collect({:sigil_H, meta, [{:<<>>, _, [heex]}, []]} = ast, acc, _source_file)

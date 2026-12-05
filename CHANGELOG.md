@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **HEEx checks** now also scan a LiveView's colocated template
+  (`my_live.html.heex` next to `my_live.ex`), not only `~H` and
+  `embed_templates`.
 - **New check** `Rbtz.CredoChecks.Warning.LimitWithoutStableOrder` — requires
   Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`,
   default `[:id]`). Without one, the rows returned can change between calls
