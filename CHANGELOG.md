@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate` — forbids
+  `Repo` and `Req` calls in HEEx templates, which run on every render. Add
+  context modules with `modules:`.
 - **HEEx checks** now also scan a LiveView's colocated template
   (`my_live.html.heex` next to `my_live.ex`), not only `~H` and
   `embed_templates`.

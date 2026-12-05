@@ -56,6 +56,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
 - `Rbtz.CredoChecks.Warning.EnumAtInLoop`: Forbids indexing a list by a loop variable with `Enum.at`/`Enum.fetch` inside `for` or an `Enum`/`Stream` callback — each call walks the list from its head, so the loop is quadratic. Use `Enum.zip`/`Enum.with_index` or a tuple.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
+- `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate`: Forbids `Repo` and `Req` calls (and any `modules:` you add, such as contexts) in HEEx templates — they run on every render. Load the data in a callback and render the assign.
 - `Rbtz.CredoChecks.Warning.LimitWithoutStableOrder`: Requires Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`, default `[:id]`) — otherwise the rows returned, and pages, change between calls. `limit(1)` without an order, variable bases and dynamic orders are skipped.
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
 - `Rbtz.CredoChecks.Warning.MembershipInMapKeys`: Forbids testing key membership through `Map.keys/1` (`key in Map.keys(map)`, `Enum.member?(Map.keys(map), key)`) — use the constant-time `Map.has_key?/2`.
@@ -195,6 +196,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
     {Rbtz.CredoChecks.Warning.EnumAtInLoop, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
+    {Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate, []},
     {Rbtz.CredoChecks.Warning.LimitWithoutStableOrder, []},
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
     {Rbtz.CredoChecks.Warning.MembershipInMapKeys, []},
