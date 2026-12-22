@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin` —
+  forbids localhost origins (`http://localhost...`, `127.0.0.1`) in Phoenix
+  `check_origin:` configuration inside `:prod` config blocks or
+  `config/prod.exs`.
 - **New check** `Rbtz.CredoChecks.Warning.CorsicaWildcardWithCredentials` —
   forbids combining `origins: "*"` (or a list containing `"*"`) with
   `allow_credentials: true` in `plug Corsica` or `use Corsica.Router`.

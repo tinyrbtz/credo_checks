@@ -62,6 +62,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate`: Forbids `Repo` and `Req` calls (and any `modules:` you add, such as contexts) in HEEx templates — they run on every render. Load the data in a callback and render the assign.
 - `Rbtz.CredoChecks.Warning.LimitWithoutStableOrder`: Requires Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`, default `[:id]`) — otherwise the rows returned, and pages, change between calls. `limit(1)` without an order, variable bases and dynamic orders are skipped.
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
+- `Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin`: Forbids localhost origins (`http://localhost...`, `127.0.0.1`) in Phoenix `check_origin:` configuration inside `:prod` config blocks or `config/prod.exs`.
 - `Rbtz.CredoChecks.Warning.MembershipInMapKeys`: Forbids testing key membership through `Map.keys/1` (`key in Map.keys(map)`, `Enum.member?(Map.keys(map), key)`) — use the constant-time `Map.has_key?/2`.
 - `Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange`: Forbids passing `&String.trim/1`, `&String.upcase/1`, `&String.downcase/1`, `&String.trim_leading/1`, or `&String.trim_trailing/1` directly to `Ecto.Changeset.update_change/3` — it raises `FunctionClauseError` when a field is cleared to `nil`.
 - `Rbtz.CredoChecks.Warning.NoCoverallsIgnore`: Forbids `# coveralls-ignore-*` markers — test the code, or delete it if nothing needs it.
@@ -210,6 +211,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate, []},
     {Rbtz.CredoChecks.Warning.LimitWithoutStableOrder, []},
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
+    {Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin, []},
     {Rbtz.CredoChecks.Warning.MembershipInMapKeys, []},
     {Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange, []},
     {Rbtz.CredoChecks.Warning.NoCoverallsIgnore, []},
