@@ -60,6 +60,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.EnumAtInLoop`: Forbids indexing a list by a loop variable with `Enum.at`/`Enum.fetch` inside `for` or an `Enum`/`Stream` callback — each call walks the list from its head, so the loop is quadratic. Use `Enum.zip`/`Enum.with_index` or a tuple.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
 - `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate`: Forbids `Repo` and `Req` calls (and any `modules:` you add, such as contexts) in HEEx templates — they run on every render. Load the data in a callback and render the assign.
+- `Rbtz.CredoChecks.Warning.IncompleteBodyReaderMatch`: Forbids `{:ok, _, _} = Plug.Conn.read_body(...)` in application code — handle `{:ok, ...}`, `{:more, ...}`, and `{:error, ...}` with `case`. Test files are skipped.
 - `Rbtz.CredoChecks.Warning.LimitWithoutStableOrder`: Requires Ecto queries with `limit` to `order_by` a unique column (`unique_fields:`, default `[:id]`) — otherwise the rows returned, and pages, change between calls. `limit(1)` without an order, variable bases and dynamic orders are skipped.
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
 - `Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin`: Forbids localhost origins (`http://localhost...`, `127.0.0.1`) in Phoenix `check_origin:` configuration inside `:prod` config blocks or `config/prod.exs`.
@@ -210,6 +211,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.EnumAtInLoop, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
     {Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate, []},
+    {Rbtz.CredoChecks.Warning.IncompleteBodyReaderMatch, []},
     {Rbtz.CredoChecks.Warning.LimitWithoutStableOrder, []},
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
     {Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin, []},

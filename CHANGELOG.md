@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.IncompleteBodyReaderMatch` — forbids
+  matching `Plug.Conn.read_body/1,2` directly against `{:ok, _, _} = ...`,
+  which crashes on chunked `{:more, partial, conn}` and `{:error, reason}`
+  results. Test files are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.UnboundedZlibGunzip` — forbids
   `:zlib.gunzip/1` in application code (gzip-bomb risk); use bounded
   `:zlib.safeInflate/2` streaming instead. Test files are skipped.
