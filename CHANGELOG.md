@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange` — forbids
+  passing `&String.trim/1`, `&String.upcase/1`, `&String.downcase/1`,
+  `&String.trim_leading/1`, or `&String.trim_trailing/1` directly to
+  `Ecto.Changeset.update_change/3`, which raises `FunctionClauseError` when a
+  field is explicitly cleared to `nil`.
 - **`RawHtmlElementsInHeex`**: now flags raw HTML tags whose attributes start
   on the next line (`<button\n`, `<input\n`, `<a\n`, …) instead of missing
   multiline openers.
