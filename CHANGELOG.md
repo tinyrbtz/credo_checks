@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.UnboundedZlibGunzip` — forbids
+  `:zlib.gunzip/1` in application code (gzip-bomb risk); use bounded
+  `:zlib.safeInflate/2` streaming instead. Test files are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin` —
   forbids localhost origins (`http://localhost...`, `127.0.0.1`) in Phoenix
   `check_origin:` configuration inside `:prod` config blocks or
