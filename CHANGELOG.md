@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey` — forbids
+  casting `*_id` foreign-key fields in `Ecto.Changeset.cast/3,4` so callers
+  cannot overwrite ownership or parent references from external params
+  (`allowed_fields:` exempts user-selectable foreign keys).
 - **New check** `Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange` — forbids
   passing `&String.trim/1`, `&String.upcase/1`, `&String.downcase/1`,
   `&String.trim_leading/1`, or `&String.trim_trailing/1` directly to
