@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener` —
+  requires HEEx tags with `target="_blank"` to include `noopener` in their
+  `rel` attribute.
 - **New check** `Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis` —
   forbids trailing `...` or `…` ellipses in HEEx `placeholder` attributes.
 - **New check** `Rbtz.CredoChecks.Warning.IncompleteBodyReaderMatch` — forbids
