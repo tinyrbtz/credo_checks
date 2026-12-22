@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis` —
+  forbids trailing `...` or `…` ellipses in HEEx `placeholder` attributes.
 - **New check** `Rbtz.CredoChecks.Warning.IncompleteBodyReaderMatch` — forbids
   matching `Plug.Conn.read_body/1,2` directly against `{:ok, _, _} = ...`,
   which crashes on chunked `{:more, partial, conn}` and `{:error, reason}`

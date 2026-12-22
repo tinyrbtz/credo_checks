@@ -31,6 +31,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Readability.HttpStatusCodeStyle`: Enforces the status-code style Phoenix generators use — atoms (`:not_found`) in application code, integers (`404`) in test files — for `send_resp`, `put_status`, `resp` and the `Phoenix.ConnTest` helpers (`json_response`, `html_response`, `response`, `redirected_to`, `assert_error_sent`).
 - `Rbtz.CredoChecks.Readability.LiveViewCallbackOrder`: Enforces the canonical callback order in `Phoenix.LiveView` modules: `mount` → `handle_params` → `handle_event` → `handle_info` → `handle_async` → helpers → `render`.
 - `Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting`: Flags multi-line collections assigned to module attributes — word sigils (`~w[...]` / `~W[...]`), lists, maps/structs, and tuples — that pack more than one item onto a line. Put one item per line so the collection is easy to scan, diff, and update. Single-line collections are unaffected, however many items they hold.
+- `Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis`: Forbids trailing ellipses (`...` or `…`) in HEEx `placeholder` attributes — placeholders should be plain text.
 - `Rbtz.CredoChecks.Readability.PreferDateTimeShift`: Prefers `DateTime.shift/2` (and the `NaiveDateTime` / `Date` / `Time` equivalents) for calendar arithmetic — flags `add` with a `:minute` / `:hour` / `:day` / `:week` unit, a second offset whose integer literals multiply to whole minutes (`300`, `2 * 3600`), and every `Date.add/2`, naming the equivalent `shift` option. `add/3` stays for genuine second / millisecond offsets.
 - `Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributes`: Requires test selectors to be declared as module attributes — flags string-literal selectors passed to selector-taking functions (`element`, `has_element?`, `form`, `with_target`, `file_input`, `LazyHTML.query` / `filter`, `Floki.find` / `filter_out`, and DOM helpers; configurable via `:functions`, or extended via `:extra_functions`) and literal arguments to selector builders like `by_test_id` (`:selector_builders`) in test files. Sigil selectors without interpolation count as literals; bare tag names (`"h1"`, `"amp-img"`) are allowed.
 - `Rbtz.CredoChecks.Readability.PreferToTimeout`: Encourages `to_timeout(minute: 15)` (Elixir 1.17+) over Erlang's `:timer.seconds/1`, `:timer.minutes/1`, `:timer.hours/1`, and `:timer.hms/3`.
@@ -188,6 +189,7 @@ enabled:
     {Rbtz.CredoChecks.Readability.HttpStatusCodeStyle, []},
     {Rbtz.CredoChecks.Readability.LiveViewCallbackOrder, []},
     {Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting, []},
+    {Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis, []},
     {Rbtz.CredoChecks.Readability.PreferDateTimeShift, []},
     {Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributes, []},
     {Rbtz.CredoChecks.Readability.PreferToTimeout, []},
