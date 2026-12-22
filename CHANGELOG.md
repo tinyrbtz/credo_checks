@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout` —
+  requires `on_timeout: :kill_task` on `Task.async_stream`,
+  `Task.Supervisor.async_stream`, and `Task.Supervisor.async_stream_nolink` so
+  timed-out tasks yield `{:exit, :timeout}` instead of crashing the caller.
 - **New check** `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener` —
   requires HEEx tags with `target="_blank"` to include `noopener` in their
   `rel` attribute.
