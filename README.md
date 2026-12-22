@@ -58,6 +58,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck`: Requires every `# credo:disable-*` comment to name the check it disables — a bare one silences every check on that line, range or file, including issues added later.
 - `Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap`: Requires destructuring `Keyword.validate!/2` results as a map (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`) instead of a keyword-list pattern, which depends on the caller's key order.
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
+- `Rbtz.CredoChecks.Warning.DoubleEncodeInVerifiedRoute`: Forbids calling `URI.encode*` inside Phoenix `~p` verified routes (in Elixir code and HEEx templates) — `~p` already URL-encodes interpolated segments and query values.
 - `Rbtz.CredoChecks.Warning.EnumAtInLoop`: Forbids indexing a list by a loop variable with `Enum.at`/`Enum.fetch` inside `for` or an `Enum`/`Stream` callback — each call walks the list from its head, so the loop is quadratic. Use `Enum.zip`/`Enum.with_index` or a tuple.
 - `Rbtz.CredoChecks.Warning.EnumEachInHeex`: Forbids `<% Enum.each %>` and other side-effecting EEx constructs in HEEx templates.
 - `Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate`: Forbids `Repo` and `Req` calls (and any `modules:` you add, such as contexts) in HEEx templates — they run on every render. Load the data in a callback and render the assign.
@@ -212,6 +213,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck, []},
     {Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap, []},
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
+    {Rbtz.CredoChecks.Warning.DoubleEncodeInVerifiedRoute, []},
     {Rbtz.CredoChecks.Warning.EnumAtInLoop, []},
     {Rbtz.CredoChecks.Warning.EnumEachInHeex, []},
     {Rbtz.CredoChecks.Warning.ExpensiveCallInTemplate, []},

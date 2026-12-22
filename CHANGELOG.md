@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.DoubleEncodeInVerifiedRoute` —
+  forbids calling `URI.encode/1,2`, `URI.encode_www_form/1`, or
+  `URI.encode_query/1,2` inside Phoenix `~p` verified routes (both in Elixir
+  code and HEEx templates), which double-encodes values.
 - **New check** `Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout` —
   requires `on_timeout: :kill_task` on `Task.async_stream`,
   `Task.Supervisor.async_stream`, and `Task.Supervisor.async_stream_nolink` so
