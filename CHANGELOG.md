@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.DstUnsafeDateTimeNewBang` — forbids
+  calling `DateTime.new!/3,4` with a time zone other than `"Etc/UTC"` in
+  application code, since DST gaps and ambiguous times raise `ArgumentError`.
+  Test files are skipped.
 - **New check** `Rbtz.CredoChecks.Warning.DoubleEncodeInVerifiedRoute` —
   forbids calling `URI.encode/1,2`, `URI.encode_www_form/1`, or
   `URI.encode_query/1,2` inside Phoenix `~p` verified routes (both in Elixir
