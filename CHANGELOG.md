@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.CorsicaWildcardWithCredentials` —
+  forbids combining `origins: "*"` (or a list containing `"*"`) with
+  `allow_credentials: true` in `plug Corsica` or `use Corsica.Router`.
 - **New check** `Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey` — forbids
   casting `*_id` foreign-key fields in `Ecto.Changeset.cast/3,4` so callers
   cannot overwrite ownership or parent references from external params

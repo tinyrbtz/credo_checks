@@ -53,6 +53,7 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.BlockingCallInLiveView`: Forbids blocking calls (`Process.sleep`, `Task.await`, `receive` without `after`, `Req` and other `modules:`) in LiveView/LiveComponent `mount`, `handle_params`, `handle_event`, `handle_info` and `update` — the page can't respond until they return. Use `start_async/3` or `assign_async/3`.
 - `Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil`: Requires boolean `data-*` attributes in HEEx to coalesce with `nil` (e.g. `data-disabled={@disabled || nil}`) so the attribute is omitted when falsy.
 - `Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey`: Forbids casting `*_id` foreign-key fields in `Ecto.Changeset.cast/3,4` — set programmatic foreign keys on the struct or with `put_change/3` (`allowed_fields:` exempts user-selectable foreign keys).
+- `Rbtz.CredoChecks.Warning.CorsicaWildcardWithCredentials`: Forbids combining `origins: "*"` (or a list containing `"*"`) with `allow_credentials: true` in `plug Corsica` or `use Corsica.Router`.
 - `Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck`: Requires every `# credo:disable-*` comment to name the check it disables — a bare one silences every check on that line, range or file, including issues added later.
 - `Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap`: Requires destructuring `Keyword.validate!/2` results as a map (`%{a: a} = opts |> Keyword.validate!(a: 1) |> Map.new()`) instead of a keyword-list pattern, which depends on the caller's key order.
 - `Rbtz.CredoChecks.Warning.DisableMigrationLock`: Forbids `@disable_migration_lock true` in Ecto migration files.
@@ -200,6 +201,7 @@ enabled:
     {Rbtz.CredoChecks.Warning.BlockingCallInLiveView, []},
     {Rbtz.CredoChecks.Warning.BooleanDataAttrCoalescesNil, []},
     {Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey, []},
+    {Rbtz.CredoChecks.Warning.CorsicaWildcardWithCredentials, []},
     {Rbtz.CredoChecks.Warning.CredoDisableWithoutCheck, []},
     {Rbtz.CredoChecks.Warning.DestructureKeywordValidateAsMap, []},
     {Rbtz.CredoChecks.Warning.DisableMigrationLock, []},
