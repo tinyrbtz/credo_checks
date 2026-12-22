@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **New check** `Rbtz.CredoChecks.Warning.ExternalUrlInLinkNavigate` — forbids
+  passing external `http://` or `https://` URLs to `navigate` or `patch` on
+  `<.link>` in HEEx templates; use `href` for external URLs.
 - **New check** `Rbtz.CredoChecks.Warning.DstUnsafeDateTimeNewBang` — forbids
   calling `DateTime.new!/3,4` with a time zone other than `"Etc/UTC"` in
   application code, since DST gaps and ambiguous times raise `ArgumentError`.
