@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **`RawHtmlElementsInHeex`**: now flags raw HTML tags whose attributes start
+  on the next line (`<button\n`, `<input\n`, `<a\n`, …) instead of missing
+  multiline openers.
+
 ## 0.11.0
 
 - **New check** `Rbtz.CredoChecks.Warning.UnhandledAsyncResult` — requires

@@ -45,6 +45,40 @@ defmodule Rbtz.CredoChecks.Design.RawHtmlElementsInHeexTest do
     |> assert_issues(4)
   end
 
+  test "flags multiline raw tags when attributes start on the next line" do
+    ~S'''
+    defmodule MyLive do
+      def render(assigns) do
+        ~H"""
+        <button
+          type="submit"
+        >
+          Save
+        </button>
+        <input
+          name="email"
+          type="email"
+        />
+        <a
+          href="/"
+        >
+          Home
+        </a>
+        """
+      end
+    end
+    '''
+    |> to_source_file()
+    |> run_check(RawHtmlElementsInHeex)
+    |> assert_issues(fn issues ->
+      assert Enum.map(issues, &{&1.trigger, &1.line_no}) == [
+               {"<button", 4},
+               {"<input", 9},
+               {"<a", 13}
+             ]
+    end)
+  end
+
   test "does not flag component forms" do
     ~S'''
     defmodule MyLive do

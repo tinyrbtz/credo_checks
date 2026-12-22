@@ -32,13 +32,9 @@ defmodule Rbtz.CredoChecks.Design.RawHtmlElementsInHeex do
       """
     ]
 
-  @raw_tags [
-    {~r/<button(?=[\s>])/, "<button"},
-    {~r/<input(?=[\s>\/])/, "<input"},
-    {~r/<textarea(?=[\s>])/, "<textarea"},
-    {~r/<select(?=[\s>])/, "<select"},
-    {~r/<a(?=[\s>])/, "<a"}
-  ]
+  alias Rbtz.CredoChecks.HeexSource
+
+  @raw_tag_regex ~r/<(?:button|input|textarea|select|a)(?=[\s>\/])/
 
   @doc false
   @impl Credo.Check
@@ -46,26 +42,19 @@ defmodule Rbtz.CredoChecks.Design.RawHtmlElementsInHeex do
     ctx = Context.build(source_file, params, __MODULE__)
 
     source_file
-    |> Rbtz.CredoChecks.HeexSource.templates()
+    |> HeexSource.templates()
     |> Enum.reduce(ctx, &scan_template/2)
     |> Map.fetch!(:issues)
     |> Enum.reverse()
   end
 
   defp scan_template({heex, line_fn}, ctx) do
-    heex
-    |> String.split("\n")
-    |> Enum.with_index()
-    |> Enum.reduce(ctx, fn {line, idx}, ctx -> check_line({line, line_fn.(idx)}, ctx) end)
-  end
-
-  defp check_line({line, line_no}, ctx) do
-    Enum.reduce(@raw_tags, ctx, fn {regex, tag}, ctx ->
-      if Regex.match?(regex, line) do
-        put_issue(ctx, issue_for(ctx, tag, line_no))
-      else
-        ctx
-      end
+    @raw_tag_regex
+    |> Regex.scan(heex, return: :index)
+    |> Enum.reduce(ctx, fn [{start, length}], ctx ->
+      tag = binary_part(heex, start, length)
+      line_no = heex |> binary_part(0, start) |> HeexSource.count_newlines() |> line_fn.()
+      put_issue(ctx, issue_for(ctx, tag, line_no))
     end)
   end
 
