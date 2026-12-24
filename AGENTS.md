@@ -1,10 +1,8 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# AGENTS.md
 
 ## What this is
 
-A published Hex package (`rbtz_credo_checks`) of **highly opinionated** custom [Credo](https://hexdocs.pm/credo/) checks encoding Tiny Robots' Elixir / Phoenix / LiveView house style. There is no application runtime — the entire codebase is Credo check modules plus a thin discovery/config API. Elixir 1.19 / OTP 28 (see `.tool-versions`).
+A published Hex package (`rbtz_credo_checks`) of **highly opinionated** custom [Credo](https://hexdocs.pm/credo/) checks encoding Tiny Robots' Elixir / Phoenix / LiveView house style. There is no application runtime — the entire codebase is Credo check modules plus a thin discovery/config API. See `.tool-versions` for the Elixir and OTP versions.
 
 ## Commands
 
