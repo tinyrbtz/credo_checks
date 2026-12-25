@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.12.0
 
 - **New check** `Rbtz.CredoChecks.Warning.ExternalUrlInLinkNavigate` — forbids
   passing external `http://` or `https://` URLs to `navigate` or `patch` on
