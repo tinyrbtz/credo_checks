@@ -130,7 +130,9 @@ defmodule Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributes do
 
   defp literal(_arg), do: nil
 
-  defp call_name({:., _, [{:__aliases__, _, parts}, fun]}), do: Enum.join(parts ++ [fun], ".")
+  defp call_name({:., _, [{:__aliases__, _, [root | _] = parts}, fun]}) when is_atom(root),
+    do: Enum.join(parts ++ [fun], ".")
+
   defp call_name(name) when is_atom(name), do: Atom.to_string(name)
   defp call_name(_callee), do: nil
 

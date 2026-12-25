@@ -50,6 +50,9 @@ All notable changes to this project will be documented in this file.
 - **`RawHtmlElementsInHeex`**: now flags raw HTML tags whose attributes start
   on the next line (`<button\n`, `<input\n`, `<a\n`, …) instead of missing
   multiline openers.
+- **Fix**: `PreferSelectorModuleAttributes` no longer crashes the Credo run on
+  calls such as `__MODULE__.Page.element(...)`, where the module name starts
+  with something other than a plain alias.
 
 ## 0.11.0
 

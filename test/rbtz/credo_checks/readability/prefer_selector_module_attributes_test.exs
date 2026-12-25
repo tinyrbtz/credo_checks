@@ -80,6 +80,15 @@ defmodule Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributesTest do
     |> refute_issues()
   end
 
+  test "skips calls on modules nested under `__MODULE__`" do
+    """
+    __MODULE__.Page.element(view, "#cancel")
+    has_element?(view, "#save")
+    """
+    |> run_test_file()
+    |> assert_issue(fn issue -> assert issue.trigger == "#save" end)
+  end
+
   test "uses the configured functions" do
     """
     find_node(html, "#save")
