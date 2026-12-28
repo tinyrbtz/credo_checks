@@ -88,7 +88,6 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.SortToPickOne`: Forbids sorting a list only to take one element (`Enum.sort |> hd()`, `List.first`, `List.last`, `Enum.at(0)`, `Enum.take(1)`) — use `Enum.min/max` or `min_by/max_by`, one pass instead of a full sort.
 - `Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr`: Forbids string interpolation inside HEEx `class=` attributes — Tailwind's static class extractor can't see interpolated classes, so they silently don't ship in the compiled CSS.
 - `Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset`: Forbids updating a struct (`%{s | ...}`, `Map.put`, `Map.merge`, `struct/2`) and then building a changeset from it — the value is data, not a change, so `Repo.update` silently skips it. Use `put_change/3`.
-- `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener`: Requires HEEx tags with `target="_blank"` to include `noopener` in `rel` (e.g. `rel="noopener noreferrer"`).
 - `Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout`: Requires `on_timeout: :kill_task` on `Task.async_stream`, `Task.Supervisor.async_stream`, and `Task.Supervisor.async_stream_nolink` so timed-out tasks yield `{:exit, :timeout}` instead of crashing the caller.
 - `Rbtz.CredoChecks.Warning.UnboundedZlibGunzip`: Forbids `:zlib.gunzip/1` in application code (gzip-bomb risk) — use bounded `:zlib.safeInflate/2` streaming instead. Test files are skipped.
 - `Rbtz.CredoChecks.Warning.UndeclaredExternalResource`: Requires modules that read files at compile time (`File.read!` in a module attribute or `unquote`) to declare `@external_resource`, and modules that list directories at compile time (`Path.wildcard`, `File.ls`) to define `__mix_recompile__?/0` — otherwise edited or added files don't recompile the module.
@@ -244,7 +243,6 @@ enabled:
     {Rbtz.CredoChecks.Warning.SortToPickOne, []},
     {Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr, []},
     {Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset, []},
-    {Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener, []},
     {Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout, []},
     {Rbtz.CredoChecks.Warning.UnboundedZlibGunzip, []},
     {Rbtz.CredoChecks.Warning.UndeclaredExternalResource, []},

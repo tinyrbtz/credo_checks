@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **Removed** `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener` — current
+  browsers already apply `noopener` to links with `target="_blank"`.
+
 ## 0.12.1
 
 - **Removed** `Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey` — it
