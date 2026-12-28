@@ -2,10 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.12.2
 
 - **Removed** `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener` — current
   browsers already apply `noopener` to links with `target="_blank"`.
+- **Removed** `Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange` — it also flagged
+  fields that `validate_required/3` had already checked, which can't be `nil`.
+- **Removed** `Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout` — with
+  `on_timeout: :kill_task`, callers that ignore results hide timed-out tasks.
+- **Removed** `Rbtz.CredoChecks.Warning.UnboundedZlibGunzip` — it also flagged
+  data from trusted sources.
+- **Removed** `Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis`.
+- **`RawHtmlElementsInHeex`**: no longer flags tags whose attributes start on
+  the next line, as in 0.11.
 
 ## 0.12.1
 

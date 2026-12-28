@@ -31,7 +31,6 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Readability.HttpStatusCodeStyle`: Enforces the status-code style Phoenix generators use — atoms (`:not_found`) in application code, integers (`404`) in test files — for `send_resp`, `put_status`, `resp` and the `Phoenix.ConnTest` helpers (`json_response`, `html_response`, `response`, `redirected_to`, `assert_error_sent`).
 - `Rbtz.CredoChecks.Readability.LiveViewCallbackOrder`: Enforces the canonical callback order in `Phoenix.LiveView` modules: `mount` → `handle_params` → `handle_event` → `handle_info` → `handle_async` → helpers → `render`.
 - `Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting`: Flags multi-line collections assigned to module attributes — word sigils (`~w[...]` / `~W[...]`), lists, maps/structs, and tuples — that pack more than one item onto a line. Put one item per line so the collection is easy to scan, diff, and update. Single-line collections are unaffected, however many items they hold.
-- `Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis`: Forbids trailing ellipses (`...` or `…`) in HEEx `placeholder` attributes — placeholders should be plain text.
 - `Rbtz.CredoChecks.Readability.PreferDateTimeShift`: Prefers `DateTime.shift/2` (and the `NaiveDateTime` / `Date` / `Time` equivalents) for calendar arithmetic — flags `add` with a `:minute` / `:hour` / `:day` / `:week` unit, a second offset whose integer literals multiply to whole minutes (`300`, `2 * 3600`), and every `Date.add/2`, naming the equivalent `shift` option. `add/3` stays for genuine second / millisecond offsets.
 - `Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributes`: Requires test selectors to be declared as module attributes — flags string-literal selectors passed to selector-taking functions (`element`, `has_element?`, `form`, `with_target`, `file_input`, `LazyHTML.query` / `filter`, `Floki.find` / `filter_out`, and DOM helpers; configurable via `:functions`, or extended via `:extra_functions`) and literal arguments to selector builders like `by_test_id` (`:selector_builders`) in test files. Sigil selectors without interpolation count as literals; bare tag names (`"h1"`, `"amp-img"`) are allowed.
 - `Rbtz.CredoChecks.Readability.PreferToTimeout`: Encourages `to_timeout(minute: 15)` (Elixir 1.17+) over Erlang's `:timer.seconds/1`, `:timer.minutes/1`, `:timer.hours/1`, and `:timer.hms/3`.
@@ -68,7 +67,6 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated`: Ensures LiveView forms (with `phx-submit`) also carry `id` and `phx-change` so state survives deploys and reconnects.
 - `Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin`: Forbids localhost origins (`http://localhost...`, `127.0.0.1`) in Phoenix `check_origin:` configuration inside `:prod` config blocks or `config/prod.exs`.
 - `Rbtz.CredoChecks.Warning.MembershipInMapKeys`: Forbids testing key membership through `Map.keys/1` (`key in Map.keys(map)`, `Enum.member?(Map.keys(map), key)`) — use the constant-time `Map.has_key?/2`.
-- `Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange`: Forbids passing `&String.trim/1`, `&String.upcase/1`, `&String.downcase/1`, `&String.trim_leading/1`, or `&String.trim_trailing/1` directly to `Ecto.Changeset.update_change/3` — it raises `FunctionClauseError` when a field is cleared to `nil`.
 - `Rbtz.CredoChecks.Warning.NoCoverallsIgnore`: Forbids `# coveralls-ignore-*` markers — test the code, or delete it if nothing needs it.
 - `Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault`: Forbids adding a `null: false` column (or `timestamps()`) without a `default:` inside `alter table` in a migration — it fails on any table that already has rows, which tests and fresh dev databases don't catch. Tables created in the same migration are skipped.
 - `Rbtz.CredoChecks.Warning.ObanUniqueOptions`: Requires `use Oban.Worker` / `use Oban.Pro.Worker` with a literal `unique:` (or `unique: true`) to state `period:` — Oban's default dedupes for only 60 seconds — and to pair `period: :infinity` with `states: :incomplete`, since the default states block re-enqueueing once a job completes. When `perform/1` reads the job's args, it also requires `keys:`, since comparing the full args lets duplicates through once an arg outside the job's identity is added. Finite periods and computed values are left alone.
@@ -88,8 +86,6 @@ them is `Rbtz.CredoChecks.all/0` — see [Installation and configuration](#insta
 - `Rbtz.CredoChecks.Warning.SortToPickOne`: Forbids sorting a list only to take one element (`Enum.sort |> hd()`, `List.first`, `List.last`, `Enum.at(0)`, `Enum.take(1)`) — use `Enum.min/max` or `min_by/max_by`, one pass instead of a full sort.
 - `Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr`: Forbids string interpolation inside HEEx `class=` attributes — Tailwind's static class extractor can't see interpolated classes, so they silently don't ship in the compiled CSS.
 - `Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset`: Forbids updating a struct (`%{s | ...}`, `Map.put`, `Map.merge`, `struct/2`) and then building a changeset from it — the value is data, not a change, so `Repo.update` silently skips it. Use `put_change/3`.
-- `Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout`: Requires `on_timeout: :kill_task` on `Task.async_stream`, `Task.Supervisor.async_stream`, and `Task.Supervisor.async_stream_nolink` so timed-out tasks yield `{:exit, :timeout}` instead of crashing the caller.
-- `Rbtz.CredoChecks.Warning.UnboundedZlibGunzip`: Forbids `:zlib.gunzip/1` in application code (gzip-bomb risk) — use bounded `:zlib.safeInflate/2` streaming instead. Test files are skipped.
 - `Rbtz.CredoChecks.Warning.UndeclaredExternalResource`: Requires modules that read files at compile time (`File.read!` in a module attribute or `unquote`) to declare `@external_resource`, and modules that list directories at compile time (`Path.wildcard`, `File.ls`) to define `__mix_recompile__?/0` — otherwise edited or added files don't recompile the module.
 - `Rbtz.CredoChecks.Warning.UnescapedLikeInput`: Requires values interpolated or concatenated into an Ecto `like`/`ilike` pattern (`^"%#{search}%"`) to be wrapped in an escape function (`escape_functions:`, default `escape_like`) — otherwise `%` and `_` in the input act as wildcards.
 - `Rbtz.CredoChecks.Warning.UnhandledAsyncResult`: Requires every `start_async` with a literal atom name to have a `handle_async/3` clause for that name — otherwise the LiveView crashes when the task finishes.
@@ -192,7 +188,6 @@ enabled:
     {Rbtz.CredoChecks.Readability.HttpStatusCodeStyle, []},
     {Rbtz.CredoChecks.Readability.LiveViewCallbackOrder, []},
     {Rbtz.CredoChecks.Readability.ModuleAttrCollectionFormatting, []},
-    {Rbtz.CredoChecks.Readability.PlaceholderTrailingEllipsis, []},
     {Rbtz.CredoChecks.Readability.PreferDateTimeShift, []},
     {Rbtz.CredoChecks.Readability.PreferSelectorModuleAttributes, []},
     {Rbtz.CredoChecks.Readability.PreferToTimeout, []},
@@ -223,7 +218,6 @@ enabled:
     {Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydrated, []},
     {Rbtz.CredoChecks.Warning.LocalhostInProdCheckOrigin, []},
     {Rbtz.CredoChecks.Warning.MembershipInMapKeys, []},
-    {Rbtz.CredoChecks.Warning.NilUnsafeUpdateChange, []},
     {Rbtz.CredoChecks.Warning.NoCoverallsIgnore, []},
     {Rbtz.CredoChecks.Warning.NotNullColumnWithoutDefault, []},
     {Rbtz.CredoChecks.Warning.ObanUniqueOptions, []},
@@ -243,8 +237,6 @@ enabled:
     {Rbtz.CredoChecks.Warning.SortToPickOne, []},
     {Rbtz.CredoChecks.Warning.StringInterpolationInClassAttr, []},
     {Rbtz.CredoChecks.Warning.StructUpdateBeforeChangeset, []},
-    {Rbtz.CredoChecks.Warning.TaskAsyncStreamWithoutOnTimeout, []},
-    {Rbtz.CredoChecks.Warning.UnboundedZlibGunzip, []},
     {Rbtz.CredoChecks.Warning.UndeclaredExternalResource, []},
     {Rbtz.CredoChecks.Warning.UnescapedLikeInput, []},
     {Rbtz.CredoChecks.Warning.UnhandledAsyncResult, []},
