@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **Removed** `Rbtz.CredoChecks.Warning.CastProgrammaticForeignKey` — it
+  flagged every `*_id` field, most of which are external identifiers or
+  references set by application code.
+
 ## 0.12.0
 
 - **New check** `Rbtz.CredoChecks.Warning.ExternalUrlInLinkNavigate` — forbids
