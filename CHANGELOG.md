@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.12.3
+
+- **`LiveViewFormCanBeRehydrated`**: new `:phx_change_optional_in` param lists
+  components, such as `".dialog"`, that keep typed text across a reconnect
+  themselves, so forms inside them only need an `id`.
+
 ## 0.12.2
 
 - **Removed** `Rbtz.CredoChecks.Warning.TargetBlankWithoutNoopener` — current

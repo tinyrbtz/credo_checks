@@ -173,6 +173,105 @@ defmodule Rbtz.CredoChecks.Warning.LiveViewFormCanBeRehydratedTest do
     assert LiveViewFormCanBeRehydrated.run(src, []) == []
   end
 
+  describe "with `phx_change_optional_in`" do
+    test "does not flag a form missing phx-change inside a listed component" do
+      ~S'''
+      defmodule MyLive do
+        def render(assigns) do
+          ~H"""
+          <.dialog id="rename-dialog">
+            <:title>Rename</:title>
+            <form id="rename" phx-submit="rename">
+              <input name="name" />
+            </form>
+          </.dialog>
+          """
+        end
+      end
+      '''
+      |> to_source_file()
+      |> run_check(LiveViewFormCanBeRehydrated, phx_change_optional_in: [".dialog", ".sheet"])
+      |> refute_issues()
+    end
+
+    test "still flags a form missing id inside a listed component" do
+      ~S'''
+      defmodule MyLive do
+        def render(assigns) do
+          ~H"""
+          <.dialog id="rename-dialog">
+            <form phx-submit="rename">
+              <input name="name" />
+            </form>
+          </.dialog>
+          """
+        end
+      end
+      '''
+      |> to_source_file()
+      |> run_check(LiveViewFormCanBeRehydrated, phx_change_optional_in: [".dialog"])
+      |> assert_issue(fn issue ->
+        assert issue.message =~ "missing `id`"
+        assert issue.trigger == "<form"
+        assert issue.line_no == 5
+      end)
+    end
+
+    test "still flags forms before and after a listed component" do
+      ~S'''
+      defmodule MyLive do
+        def render(assigns) do
+          ~H"""
+          <form id="before" phx-submit="save"><input name="name" /></form>
+          <.dialog id="outer"><.dialog id="inner">Hi</.dialog><form id="in" phx-submit="save" /></.dialog>
+          <form id="after" phx-submit="save"><input name="name" /></form>
+          """
+        end
+      end
+      '''
+      |> to_source_file()
+      |> run_check(LiveViewFormCanBeRehydrated, phx_change_optional_in: [".dialog"])
+      |> assert_issues(fn issues ->
+        assert issues |> Enum.map(& &1.line_no) |> Enum.sort() == [4, 6]
+      end)
+    end
+
+    test "still flags a form after a self-closing listed component" do
+      ~S'''
+      defmodule MyLive do
+        def render(assigns) do
+          ~H"""
+          <.dialog
+            id="rename-dialog"
+          />
+          <form id="rename" phx-submit="rename"><input name="name" /></form>
+          """
+        end
+      end
+      '''
+      |> to_source_file()
+      |> run_check(LiveViewFormCanBeRehydrated, phx_change_optional_in: [".dialog"])
+      |> assert_issue()
+    end
+
+    test "still flags a form inside a component whose name only starts like a listed one" do
+      ~S'''
+      defmodule MyLive do
+        def render(assigns) do
+          ~H"""
+          <.dialog_footer>
+            <form id="rename" phx-submit="rename"><input name="name" /></form>
+          </.dialog_footer>
+          """
+        end
+      end
+      '''
+      |> to_source_file()
+      |> run_check(LiveViewFormCanBeRehydrated, phx_change_optional_in: [".dialog"])
+      |> assert_issue()
+    end
+  end
+
   describe "embed_templates" do
     @tmp Path.join(System.tmp_dir!(), "live_view_form_rehydrate_test")
 
